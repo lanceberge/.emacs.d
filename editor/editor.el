@@ -239,7 +239,14 @@
      (?s sexp "\n")
      (?d defun "\n\n")
      (?D defun-name " ")
-     (?m line "\n")))
+     (?m line "\n")
+     (?> +to-buffer-end)
+     (?< +to-buffer-beginning)))
+  :config
+  (put '+to-buffer-end 'bounds-of-thing-at-point
+       (lambda () (cons (point) (point-max))))
+  (put '+to-buffer-beginning 'bounds-of-thing-at-point
+       (lambda () (cons (point-min) (point))))
   :bind
   (:map easy-kill-base-map
         ("SPC" . nil)
@@ -248,7 +255,7 @@
         ("g" . #'keyboard-quit)
         ([remap +modal-kill-region-insert] . #'+easy-kill-region-insert))
   (:map +normal-mode-map
-        ("m" . #'easy-kill)
+        ;; ("m" . #'easy-kill)
         ;; ("," . #'easy-mark)
         ([remap kill-ring-save] . #'easy-kill)))
 
@@ -403,22 +410,16 @@
 
 ;;;###autoload
 (defun +operate-on-number (&optional arg)
-  "Operate on the number at point or the next number on the line."
-  (interactive "*p")
-  (condition-case err
-      (operate-on-number-at-point arg)
-    (error
-     (if (not (string= (error-message-string err)
-                       "No number found at point"))
-         (signal (car err) (cdr err))
-       (let ((orig-point (point)))
-         (if (re-search-forward "\\([-]?[0-9]+\\(?:\\.[0-9]*\\)?\\)"
-                                (line-end-position) t)
-             (progn
-               (goto-char (match-beginning 0))
-               (operate-on-number-at-point arg))
-           (goto-char orig-point)
-           (user-error "No number found")))))))
+  "Operate on the number at point or the next number on the line.
+With prefix ARG, add its numeric value.  Otherwise, prompt for an operation."
+  (interactive "*P")
+  (unless (save-excursion (ignore-errors (find-number-at-point)))
+    (unless (re-search-forward "-?[0-9]+" (line-end-position) t)
+      (user-error "No number found"))
+    (goto-char (match-beginning 0)))
+  (if arg
+      (apply-to-number-at-point #'+ (list (prefix-numeric-value arg)))
+    (operate-on-number-at-point)))
 
 (use-package operate-on-number
   :bind
@@ -483,6 +484,7 @@
         ("Wg" . #'copy-as-format-github)
         ("Wo" . #'copy-as-format-org-mode))
   :config
+;;;###autoload
   (defun copy-as-format--org-mode (text _multiline)
     (format "#+begin_src %s\n%s\n#+end_src\n"
             (replace-regexp-in-string "-mode\\'" "" (symbol-name major-mode))

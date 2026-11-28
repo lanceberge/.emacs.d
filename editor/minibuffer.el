@@ -91,8 +91,8 @@
         ("k" . #'+consult-find-key-binding)
         ("p" . #'+consult-find-package)
         ("K" . #'+consult-find-bound-function))
-  (:map +leader-map
-        ("ft" . #'+consult-ghostel-project)))
+  (:map goto-map
+        ("t" . #'+consult-ghostel-project)))
 
 (use-package consult-eglot
   :bind
@@ -122,6 +122,7 @@
         ("M-P" . #'+consult-toggle-preview)
         ("M-l" . #'vertico-directory-enter))
   :config
+;;;###autoload
   (defun vertico-quick-embark (&optional arg)
     "Embark on candidate using quick keys."
     (interactive)
@@ -242,6 +243,11 @@
   (setq consult-omni-show-preview t)
   (setq consult-omni-preview-key "C-o"))
 
+(defun +consult-gh-my-prs ()
+  "Search GitHub for open pull requests authored by the current user."
+  (interactive)
+  (consult-gh-search-prs "author:@me --state open"))
+
 (use-package consult-gh
   :custom
   (consult-gh-prioritize-local-folder t)
@@ -258,7 +264,8 @@
              (base64-decode-string encoded-token))))
   :bind
   (:map +leader-map
-        ("gd" . #'consult-gh-dashboard)))
+        ("gd" . #'consult-gh-dashboard)
+        ("gpl" . #'+consult-gh-my-prs)))
 
 (use-package consult-gh-embark
   :after consult-gh

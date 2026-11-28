@@ -120,7 +120,7 @@
         ("H" . #'+left-expand)
         ("L" . #'+right-expand)
         ("n" . #'next-line)
-        ;; ("m" . #'+mark-whole-lines)
+        ("m" . #'+mark-whole-lines)
         ("E" . #'+modal-mark-end-of-line)
         ("A" . #'+modal-mark-beginning-of-line)
         ("p" . #'previous-line)

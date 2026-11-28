@@ -40,6 +40,7 @@
         ("e" . #'eca)))
 
 (use-package opencode
+  :disabled t
   :ensure (:host codeberg :repo "sczi/opencode.el")
   :init
   (autoload 'opencode-new-session "opencode" nil t)

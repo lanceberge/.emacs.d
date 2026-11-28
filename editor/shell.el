@@ -85,7 +85,7 @@
   (ghostel-initial-input-mode 'line)
   (ghostel-line-mode-bash-completion-prespawn t)
   (ghostel-notification-function nil)
-  (ghostel-query-before-killing 'auto)
+  (ghostel-query-before-killing nil)
   :bind
   (:map project-prefix-map
         ("t" . #'+ghostel-project)
@@ -155,10 +155,10 @@
   (+ghostel-llm-command (if IS-WORK "claude" "codexp"))
   (+ghostel-llm-buffer-base-name (if IS-WORK "Claude" "Codex"))
   :bind
-  (:map +llm-map
-        ("i" . #'+ghostel-llm))
   (:map +leader-map
-        ("fai" . #'+ghostel-llm-consult-buffer)))
+        ("na" . #'+ghostel-llm))
+  (:map goto-map
+        ("a" . #'+ghostel-llm-consult-buffer)))
 
 (use-package eshell
   :custom
