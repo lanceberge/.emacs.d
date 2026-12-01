@@ -10,6 +10,9 @@
 
 (defvar-local +ghostel-command-running nil)
 
+(defvar-local +ghostel-prompt-timer nil
+  "Timer for entering line mode once the shell finishes echoing typeahead.")
+
 ;;;###autoload
 (defun +ghostel-project (&optional arg)
   "Run `ghostel-project', entering insert mode if its buffer already exists.
@@ -115,6 +118,7 @@ takes effect for the freshly created terminal."
   "Enter semi-char mode in live Ghostel BUFFER."
   (when (buffer-live-p buffer)
     (with-current-buffer buffer
+      (+ghostel-stop-waiting-for-prompt)
       (setq-local +ghostel-command-running t)
       (ghostel-semi-char-mode))))
 
@@ -124,7 +128,40 @@ takes effect for the freshly created terminal."
   (when (buffer-live-p buffer)
     (with-current-buffer buffer
       (setq-local +ghostel-command-running nil)
-      (ghostel-line-mode))))
+      (if (not (eq ghostel--input-mode 'semi-char))
+          (ghostel-line-mode)
+        (add-hook 'ghostel-inhibit-redraw-functions #'+ghostel-prompt-redraw nil t)
+        (ghostel--invalidate)))))
+
+(defun +ghostel-prompt-redraw (buffer)
+  "Give the shell time to echo typeahead after each redraw of BUFFER."
+  (when +ghostel-prompt-timer (cancel-timer +ghostel-prompt-timer))
+  (setq +ghostel-prompt-timer
+        (run-at-time ghostel-timer-delay nil #'+ghostel-enter-at-prompt buffer))
+  nil)
+
+(defun +ghostel-enter-at-prompt (buffer)
+  "Adopt the shell input up to its cursor when BUFFER's prompt is ready."
+  (when (buffer-live-p buffer)
+    (with-current-buffer buffer
+      (cond
+       ((or ghostel--command-running (not (eq ghostel--input-mode 'semi-char)))
+        (+ghostel-stop-waiting-for-prompt))
+       ((and (not ghostel--redraw-timer) (not ghostel--pending-redraw)
+             (ghostel--cursor-row-input-start))
+        (+ghostel-stop-waiting-for-prompt)
+        ;; Zsh can paint a history suggestion past its cursor.
+        (save-restriction
+          (narrow-to-region (point-min) ghostel--cursor-char-pos)
+          (ghostel-line-mode))
+        ;; Clear the shell's copy so later redraws show the input only once.
+        (ghostel--line-mode-clear-shell-readline))))))
+
+(defun +ghostel-stop-waiting-for-prompt ()
+  (remove-hook 'ghostel-inhibit-redraw-functions #'+ghostel-prompt-redraw t)
+  (when +ghostel-prompt-timer
+    (cancel-timer +ghostel-prompt-timer)
+    (setq +ghostel-prompt-timer nil)))
 
 ;;;###autoload
 (defun +ghostel-insert-mode-reevaluate ()
