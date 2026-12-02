@@ -100,6 +100,7 @@ takes effect for the freshly created terminal."
   "Override insert-mode key chords in the current Ghostel buffer."
   (let ((map (make-sparse-keymap)))
     (set-keymap-parent map +insert-mode-map)
+    (keymap-set map "<escape>" #'ghostel--send-event)
     (key-chord-define map "jk" #'+ghostel-line-mode-normal)
     (setq-local minor-mode-overriding-map-alist
                 (cons (cons '+insert-mode map)

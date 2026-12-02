@@ -7,11 +7,16 @@
   :bind
   (:repeat-map +window-scroll-repeat-map
                ("M-v" . #'scroll-other-window-down)
+               ("u" . #'scroll-other-window-down)
                ("C-v" . #'scroll-other-window)
                ("v" . #'scroll-other-window)
                ("." . #'repeat))
+  (:map +normal-mode-map
+        ("U" . #'scroll-other-window-down)
+        ("V" . #'scroll-other-window))
   (:map ctl-x-map
         ("w M-v" . #'scroll-other-window-down)
+        ("w u" . #'scroll-other-window-down)
         ("w C-v" . #'scroll-other-window)
         ("wv" . #'scroll-other-window)))
 

@@ -62,12 +62,15 @@
                        consult-jj-log
                        consult-jj-embark
                        consult-jj-rebase
+                       consult-jj-git-remote
                        consult-jj-diff-hl
                        consult-jj-tag
                        consult-jj-workspace
                        consult-jj-commit))
       (when (featurep feature)
         (unload-feature feature t))))
+  :custom
+  (consult-jj-commit-abandon-confirm nil)
   :bind
   (:map +normal-mode-map
         ("jl" . #'consult-jj-log)
@@ -83,6 +86,7 @@
         ("jrl" . #'consult-jj-revision)
         ("jbc" . #'consult-jj-bookmark-create)
         ("jbl" . #'consult-jj-bookmark)
+        ("jrr" . #'consult-jj-git-remote)
         ("jwl" . #'consult-jj-workspace-list)
         ("jwa" . #'consult-jj-workspace-add)
         ("jwf" . #'consult-jj-workspace-forget)

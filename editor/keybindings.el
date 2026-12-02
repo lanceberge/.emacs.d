@@ -200,4 +200,9 @@
   :hook
   (emacs-startup . key-chord-mode)
   :config
-  (key-chord-define +insert-mode-map "jk" #'+normal-mode))
+  (key-chord-define +insert-mode-map "jk" #'+normal-mode)
+  ;; Let the next j or k start a chord even if the previous one was literal.
+  (add-hook 'post-command-hook
+            (lambda ()
+              (when (memq key-chord-last-unmatched '(?j ?k))
+                (setq key-chord-last-unmatched nil)))))
