@@ -349,8 +349,7 @@
   :ensure (:type file :main "~/.emacs.d/lisp/find-char.el" :files ("find-char.el"))
   :init
   (put '+find-char-goto 'repeat-map '+find-char-repeat-map)
-  (autoload 'avy-goto-char "avy" nil t)
-  (autoload 'avy-goto-char-2 "avy" nil t)
+  (put '+find-char-find 'repeat-map '+find-char-repeat-map)
   :bind
   (:repeat-map +find-char-repeat-map
                ("," . #'+find-char-repeat-opposite)
@@ -431,6 +430,7 @@ With prefix ARG, add its numeric value.  Otherwise, prompt for an operation."
 
 (use-package selected ;; provide keymap for when a region is active
   :after modal
+  :demand t
   :init
   (+modal-define-intersection-mode selected-region-active-mode +normal-mode)
   :hook (emacs-startup . selected-global-mode)

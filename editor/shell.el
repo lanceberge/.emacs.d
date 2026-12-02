@@ -157,6 +157,8 @@
   :bind
   (:map +leader-map
         ("na" . #'+ghostel-llm))
+  (:map project-prefix-map
+        ("a" . #'+ghostel-llm))
   (:map goto-map
         ("a" . #'+ghostel-llm-consult-buffer)))
 

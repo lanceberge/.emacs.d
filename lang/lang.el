@@ -61,10 +61,59 @@
 
 (use-package markdown-ts-mode
   :unless IS-WORK2
+  :after selected
   :ensure nil
   :mode ("\\.md\\'" . markdown-ts-mode)
+  :init
+  (add-to-list 'major-mode-remap-alist '(markdown-mode . markdown-ts-mode))
+  (+modal-define-intersection-mode markdown-ts-mode selected-region-active-mode)
   :custom
-  (markdown-ts-inline-images t))
+  (markdown-ts-inline-images t)
+  :bind
+  (:map markdown-ts-mode-map
+        ([remap consult-imenu] . #'consult-outline)
+        ([remap newline] . #'markdown-ts-newline)
+        ([remap +puni-kill-line-dwim] . #'kill-visual-line)
+        ("C-c TAB" . #'outline-toggle-children)
+        ("C-c m" . #'outline-hide-sublevels)
+        ("C-c r" . #'outline-show-all)
+        ("<backtab>" . #'outline-cycle-buffer)
+        ("C-c C-j" . #'consult-outline)
+        ("C-c C-o" . #'push-button)
+        ("C-c n" . #'outline-next-heading)
+        ("C-c p" . #'outline-previous-heading)
+        ("M-h" . #'markdown-ts-promote)
+        ("M-l" . #'markdown-ts-demote)
+        ("C-c ," . #'markdown-ts-insert-structure)
+        ("C-c C-x C-b" . #'markdown-ts-toggle-checkbox)
+        ("C-c C-v C-n" . #'markdown-ts-move-to-next-code-block)
+        ("C-c C-v C-p" . #'markdown-ts-move-to-previous-code-block)
+        ("M-RET" . #'+modal-markdown-ts-insert-list-item-insert))
+  (:map markdown-ts-in-table-mode-map
+        ([remap +drag-stuff-up] . #'markdown-ts-table-move-row-up)
+        ([remap +drag-stuff-down] . #'markdown-ts-table-move-row-down)
+        ("M-h" . #'markdown-ts-table-delete-column)
+        ("M-l" . #'markdown-ts-table-insert-column-left))
+  (:map +modal-markdown-ts-selected-region-active-mode-map
+        ("`" . #'markdown-ts-emphasize))
+  :config
+  (+modal-create-insert-function markdown-ts-insert-list-item)
+  (require 'markdown-ts-mode-x))
+
+(use-package markdown-extras
+  :ensure (:type file :main "~/.emacs.d/lisp/markdown-extras.el" :files ("markdown-extras.el"))
+  :after markdown-ts-mode
+  :demand t
+  :hook (markdown-ts-mode . +markdown-ts-setup-images)
+  :bind
+  (:map markdown-ts-mode-map
+        ("C-c y" . #'yank-media)
+        ("C-<return>" . #'+markdown-ts-insert-heading-below)
+        ("C-S-<return>" . #'+markdown-ts-insert-heading-above)
+        ("C-j" . #'+markdown-ts-insert-heading-below)
+        ("C-S-j" . #'+markdown-ts-insert-heading-above)
+        ([remap +drag-stuff-up] . #'+markdown-ts-move-subtree-up)
+        ([remap +drag-stuff-down] . #'+markdown-ts-move-subtree-down)))
 
 (use-package text-mode
   :ensure nil

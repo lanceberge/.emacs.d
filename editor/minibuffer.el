@@ -187,6 +187,7 @@
      (t posframe)))
   (vertico-multiform-commands
    '((consult-line buffer (:not posframe))
+     (consult-jj-revision buffer (:not posframe))
      (consult-ripgrep buffer (:not posframe))
      (consult-jj-log buffer (:not posframe indexed))
      (consult-jj-rebase buffer (:not posframe indexed))

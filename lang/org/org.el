@@ -40,6 +40,7 @@
         ("M-l" . #'org-shiftmetaright)
         ("M-h" . #'org-shiftmetaleft)
         ("C-c s" . #'org-schedule)
+        ("C-c t" . #'org-todo)
         ("C-c y" . #'yank-media)
         ("C-c TAB" . #'outline-toggle-children)
         ("C-c m" . #'outline-hide-sublevels)
