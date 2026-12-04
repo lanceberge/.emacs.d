@@ -75,7 +75,7 @@
         ;; Enter insert mode with default emacs keys
         ("C-a" . #'+modal-beginning-of-visual-line-insert)
         ("C-e" . #'+modal-end-of-line-insert)
-        ("C-m" . #'+modal-back-to-indentation-insert)
+        ("<C-m>" . #'+modal-back-to-indentation-insert)
         ("," . #'set-mark-command)
         ("M-m" . #'+modal-back-to-indentation-insert)
         ("<C-m>" . #'+modal-back-to-indentation-insert)

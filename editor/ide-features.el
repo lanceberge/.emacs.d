@@ -26,6 +26,8 @@
   (eglot-extend-to-xref t)
   (eglot-events-buffer-config '(:size 0 :format short))
   :bind
+  (:map eglot-mode-map
+        ("M-RET" . #'eglot-code-actions))
   (:map +leader-map
         ("te" . #'+eglot-toggle-debug))
   (:map +leader-map
@@ -73,22 +75,8 @@
   :ensure nil
   :hook (emacs-lisp-mode . eldoc-mode)
   :custom
-  (eldoc-echo-area-use-multiline-p nil)
-  (eldoc-display-functions '(eldoc-display-in-echo-area))
-  (eldoc-idle-delay 1)
   ;; https://www.reddit.com/r/emacs/comments/1lbo5jy/comment/myig4p7/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button
   (eglot-code-action-indications '(eldoc-hint)))
-
-;;;###autoload
-(defun +eldoc-help ()
-  "Show eldoc info for current symbol and restore cursor position."
-  (interactive)
-  (let ((win (selected-window)))
-    (with-selected-window win
-      (call-interactively #'eldoc-print-current-symbol-info)
-      (run-with-timer 0.1 nil
-                      (lambda ()
-                        (select-window win))))))
 
 (unless (version<= emacs-version "29.1")
   (use-package dape
