@@ -1,7 +1,73 @@
 ;;; project-tab-test.el --- Tests for project-tab -*- lexical-binding: t -*-
 
 (require 'ert)
+(require 'ert-x)
 (require 'project-tab)
+
+(cl-defmacro +project-tab-test--with-tabs ((directory &rest projects) &body body)
+  "Run BODY with a new tab for each of PROJECTS under temporary DIRECTORY."
+  (declare (indent 1))
+  `(ert-with-temp-directory ,directory
+     (let ((project-list-file (expand-file-name "projects" ,directory))
+           (project--list nil)
+           (original-tabs (frame-parameter nil 'tabs))
+           (tab-bar-tab-name-function #'tab-bar-tab-name-current)
+           (project-switch-commands '((ignore "Done" ?d))))
+       (save-window-excursion
+         (unwind-protect
+             (progn
+               (set-frame-parameter nil 'tabs nil)
+               (dolist (name ',projects)
+                 (let ((root (expand-file-name name ,directory))
+                       (unread-command-events (list ?d)))
+                   (make-directory (expand-file-name ".git" root) t)
+                   (+project-tab-new-project-command root)
+                   (tab-bar-rename-tab name)))
+               ,@body)
+           (set-frame-parameter nil 'tabs original-tabs))))))
+
+(ert-deftest +project-tab-switch-other-project-ignores-foreign-buffer ()
+  (+project-tab-test--with-tabs (directory "B" "D" "A")
+    (tab-bar-switch-to-tab "B")
+    (tab-bar-switch-to-tab "A")
+    (with-temp-buffer
+      (setq default-directory (expand-file-name "C/" directory))
+      (make-directory (expand-file-name ".git" default-directory) t)
+      (switch-to-buffer (current-buffer))
+      (project-current t)
+      (should (equal "B" (+project-tab-test--jump)))
+      (should (equal "A" (+project-tab-test--jump))))))
+
+(ert-deftest +project-tab-switch-other-project-prefix-counts-distinct-other-projects ()
+  (+project-tab-test--with-tabs (directory "D" "B" "B" "A" "A")
+    (should (equal "D" (+project-tab-test--jump 2)))))
+
+(ert-deftest +project-tab-switch-other-project-selects-pinned-tab-from-unpinned-tab ()
+  (+project-tab-test--with-tabs (directory "B")
+    (tab-bar-new-tab)
+    (tab-bar-rename-tab "Unpinned")
+    (with-temp-buffer
+      (setq default-directory (expand-file-name "B/" directory))
+      (switch-to-buffer (current-buffer))
+      (should (equal "B" (+project-tab-test--jump))))))
+
+(ert-deftest +project-tab-switch-other-project-prompts-after-last-other-tab-closes ()
+  (+project-tab-test--with-tabs (directory "A" "B")
+    (tab-bar-close-tab)
+    (let* ((prompted nil)
+           (project-prompter
+            (lambda ()
+              (setq prompted t)
+              (expand-file-name "A/" directory))))
+      (should (equal "A" (+project-tab-test--jump)))
+      (should prompted))))
+
+(defun +project-tab-test--jump (&optional prefix)
+  "Run the other-project command with PREFIX and return the selected tab name."
+  (let ((current-prefix-arg prefix)
+        (unread-command-events (list ?d)))
+    (call-interactively #'+project-tab-switch-other-project-command)
+    (alist-get 'name (tab-bar--current-tab-find))))
 
 (ert-deftest +project-tab-switch-to-project-keeps-current-tab ()
   (let ((tab-bar-tabs-function
@@ -93,7 +159,7 @@
     "/other/project/")))
 
 (ert-deftest +project-tab-project-commands-dispatch-with-metadata-root ()
-  (let (called-root excluded-root switched-root pinned-root)
+  (let (called-root pinned-root)
     (cl-letf (((symbol-function '+project-tab-next) #'ignore)
               ((symbol-function '+project-tab-prev) #'ignore)
               ((symbol-function '+project-tab--current-root)
@@ -104,12 +170,6 @@
               ((symbol-function '+project-tab--select-other) (lambda () t))
               ((symbol-function '+project-call-project-command)
                (lambda (root) (setq called-root root)))
-              ((symbol-function '+project-last-opened-other-project-root)
-               (lambda (root)
-                 (setq excluded-root root)
-                 "/other/project/"))
-              ((symbol-function '+project-tab--switch-to-project-and-command)
-               (lambda (root) (setq switched-root root)))
               ((symbol-function 'tab-bar-new-tab) #'ignore)
               ((symbol-function '+project-tab--pin-current-project)
                (lambda (root) (setq pinned-root root))))
@@ -121,9 +181,6 @@
       (setq called-root nil)
       (+project-tab-other-project-command)
       (should (equal "/metadata/project/" called-root))
-      (call-interactively #'+project-tab-switch-other-project-command)
-      (should (equal "/metadata/project/" excluded-root))
-      (should (equal "/other/project/" switched-root))
       (setq called-root nil)
       (+project-tab-new-project-command)
       (should (equal "/metadata/project/" pinned-root))

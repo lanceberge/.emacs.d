@@ -94,13 +94,18 @@ With a prefix argument, call `+project-load-projects' before prompting."
 
 ;;;###autoload
 (defun +project-tab-switch-other-project-command (&optional n)
-  "Switch to the Nth most recent other project and read a command.
-N defaults to 1."
+  "Switch to the Nth most recent other project with an open tab in this frame.
+Count each pinned project once, then read a project command.
+N defaults to 1.  Prompt for a project if there are fewer than N."
   (interactive "p")
-  (+project-tab--switch-to-project-and-command
-   (+project-last-opened-other-project-root
-    (+project-tab--current-root)
-    n)))
+  (let* ((seen (list nil (+project-tab--current-root)))
+         (tabs (cl-loop for tab in (tab-bar--tabs-recent)
+                        for root = (+project-tab--tab-root tab)
+                        unless (member root seen)
+                        collect tab and do (push root seen)))
+         (tab (nth (1- (or n 1)) tabs)))
+    (+project-tab--switch-to-project-and-command
+     (or (+project-tab--tab-root tab) (funcall project-prompter)) tab)))
 
 ;;;###autoload
 (defun +project-tab-other-project-command ()
@@ -215,10 +220,12 @@ When CREATE is non-nil, create a new tab if no existing project tab is found."
     (user-error "No other tabs for current project")))
 
 ;;;###autoload
-(defun +project-tab--switch-to-project-and-command (dir)
-  "Switch to DIR's project tab, creating one if needed, then dispatch a command."
+(defun +project-tab--switch-to-project-and-command (dir &optional tab)
+  "Select TAB or find or create a tab for DIR, then dispatch a project command."
   (project-remember-project (project-current t dir))
-  (+project-tab-switch-to-project dir t)
+  (if tab
+      (tab-bar-select-tab (1+ (tab-bar--tab-index tab)))
+    (+project-tab-switch-to-project dir t))
   (+project-call-project-command dir))
 
 ;;;###autoload
