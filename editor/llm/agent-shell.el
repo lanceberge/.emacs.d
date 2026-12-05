@@ -1,5 +1,6 @@
 ;;; -*- lexical-binding: t -*-
 (use-package agent-shell
+  :disabled t
   :custom
   (agent-shell-show-config-icons nil)
   (agent-shell-preferred-agent-config 'codex)
@@ -19,6 +20,7 @@
           "XDG_CONFIG_HOME=/home/lance/dotfiles/.config")))
 
 (use-package agent-shell-extras
+  :disabled t
   :ensure (:type file :main "~/.emacs.d/lisp/agent-shell-extras.el" :files ("agent-shell-extras.el"))
   :init
   (+modal-define-intersection-mode agent-shell-mode +normal-mode)

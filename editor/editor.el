@@ -22,6 +22,7 @@
      (embark-dired-jump . t)
      (consult-ripgrep . t)
      (embark-copy-as-kill . t)
+     (tabspaces-switch-buffer-and-tab . t)
      (+ghostel-new . t)
      (t . nil)))
   :init
@@ -186,15 +187,6 @@
                 (exec-path-from-shell-copy-env "PYTHONPATH")
                 (exec-path-from-shell-initialize)
                 (setq exec-path (append exec-path '("/home/labergeron/miniconda3/bin" "~/go/bin")))))))
-
-;; buffers restored from desktop.el initialize in fundamental-mode so this sets it correctly
-(add-hook 'window-configuration-change-hook '+restore-major-mode)
-
-;;;###autoload
-(defun +restore-major-mode ()
-  (when (and (eq major-mode 'fundamental-mode)
-             (buffer-file-name))
-    (set-auto-mode)))
 
 (use-package jinx
   :unless IS-WORK
