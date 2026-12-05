@@ -72,4 +72,10 @@
         ("k" . #'+tabspace-kill-buffer-dwim))
   (:map +leader-map
         ("l" . #'+tabspace-other-buffer-dwim)
-        ("bo" . #'+tabspace-other-special-buffer-dwim)))
+        ("bo" . #'+tabspace-other-special-buffer-dwim))
+  :config
+  (advice-add #'tabspaces--restore-buffer-record :around #'+tabspaces--restore-without-prompts))
+
+(defun +tabspaces--restore-without-prompts (fn &rest args)
+  (cl-letf (((symbol-function 'y-or-n-p) (lambda (&rest _) t)))
+    (apply fn args)))

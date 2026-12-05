@@ -76,6 +76,8 @@
         ("C-a" . #'+modal-beginning-of-visual-line-insert)
         ("C-e" . #'+modal-end-of-line-insert)
         ("<C-m>" . #'+modal-back-to-indentation-insert)
+        ("M-v" . undefined)
+        ("C-v" . undefined)
         ("," . #'set-mark-command)
         ("M-m" . #'+modal-back-to-indentation-insert)
         ("<C-m>" . #'+modal-back-to-indentation-insert)

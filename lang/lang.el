@@ -1,5 +1,6 @@
 ;;; -*- lexical-binding: t -*-
-(use-package elixir-ts-mode)
+(use-package elixir-ts-mode
+  :ensure nil)
 
 (use-package elixir-web
   :after modal

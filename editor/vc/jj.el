@@ -50,7 +50,7 @@
   :ensure `(,@(when IS-WORK
                 '(:host github
                         :repo "lanceberge/consult-jj"
-                        :files "extensions/*.el")))
+                        :files (:defaults "extensions/*.el"))))
   :demand t
   :preface
   (unless IS-WORK
