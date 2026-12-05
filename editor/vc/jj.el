@@ -1,26 +1,4 @@
 ;;; -*- lexical-binding: t -*-
-
-(use-package jj-extras
-  :ensure (:type file :main "~/.emacs.d/lisp/jj-extras.el" :files ("jj-extras.el"))
-  :init
-  (setq majutsu-workspace-add-command #'+jj-workspace-after-add
-        majutsu-workspace-add-dir #'+jj-workspace-add-dir
-        majutsu-workspace-forget-command #'+majutsu-forget-command)
-  :bind
-  (:map +normal-mode-map
-        ("ji" . #'+jj-init)
-        ("jc" . #'+jj-git-clone)
-        ("jm" . #'+jj-describe)
-        ("js" . #'+jj-squash)))
-
-(use-package jj-pr
-  :disabled t
-  :ensure (:type file :main "~/.emacs.d/lisp/jj-pr.el" :files ("jj-pr.el"))
-  :bind
-  (:map +normal-mode-map
-        ("jP" . #'+jj-pr-create)
-        ("jE" . #'+jj-pr-edit-description)))
-
 (use-package consult-gh-jj-pr
   :ensure (:type file :main "~/.emacs.d/lisp/consult-gh-jj-pr.el" :files ("consult-gh-jj-pr.el"))
   :bind
@@ -29,24 +7,11 @@
         ("gpe" . #'+consult-gh-jj-pr-edit)
         ("gpk" . #'+consult-gh-jj-pr-close)))
 
-;;;###autoload
-(defun +majutsu-forget-command (directory)
-  (let ((project-root (file-name-as-directory
-                       (expand-file-name directory))))
-    (when-let* (((and (fboundp 'project-current)
-                      (fboundp 'project-kill-buffers)))
-                (project (project-current nil project-root)))
-      (project-kill-buffers t project))
-    (when (fboundp 'project-forget-project)
-      (project-forget-project project-root))
-    (when (file-directory-p project-root)
-      (delete-directory project-root t))))
-
 ;; in development. This config unloads and reloads the whole package when evaluated
 (use-package consult-jj
   :after consult
-  :load-path ("~/jj-workspaces/consult-jj/revision-selection/"
-              "~/jj-workspaces/consult-jj/revision-selection/extensions/")
+  :load-path ("~/code/consult-jj/"
+              "~/code/consult-jj/extensions/")
   :ensure `(,@(when IS-WORK
                 '(:host github
                         :repo "lanceberge/consult-jj"
@@ -57,48 +22,64 @@
     (dolist (feature '(consult-jj
                        consult-jj-jj
                        consult-jj-diff
+                       consult-jj-bookmark
                        consult-jj-hunk
                        consult-jj-marginalia
+                       consult-jj-capfs
                        consult-jj-log
                        consult-jj-embark
                        consult-jj-rebase
+                       consult-jj-git
+                       consult-jj-ediff
+                       consult-jj-diff
+                       consult-jj-diff-display
                        consult-jj-git-remote
                        consult-jj-diff-hl
                        consult-jj-tag
                        consult-jj-workspace
-                       consult-jj-commit))
+                       consult-jj-commit
+                       consult-jj-conflict
+                       consult-jj-op-log))
       (when (featurep feature)
         (unload-feature feature t))))
   :custom
   (consult-jj-commit-abandon-confirm nil)
+  (consult-jj-commit-squash-description-style 'use-destination-description)
   :bind
   (:map +normal-mode-map
         ("jl" . #'consult-jj-log)
-        ("jt" . #'consult-jj-tag)
+        ("jt" . #'consult-jj-timemachine)
         ("jo" . #'consult-jj-op-log)
+        ("je" . #'consult-jj-evolog)
+        ("jf" . #'consult-jj-modified-files)
+        ("jh" . #'consult-jj-modified-hunks)
+        ("jrl" . #'consult-jj-revision)
+        ("jbl" . #'consult-jj-bookmark)
+        ("jrr" . #'consult-jj-revset)
+
         ("ju" . #'consult-jj-undo)
         ("jn" . #'consult-jj-new-dwim)
-        ("jd" . #'consult-jj-modified-files)
-        ("jff" . #'consult-jj-git-fetch)
-        ("jro" . #'consult-jj-rebase-onto)
-        ("jbs" . #'consult-jj-bookmark-set)
-        ("jft" . #'consult-jj-timemachine)
-        ("jrl" . #'consult-jj-revision)
-        ("jbc" . #'consult-jj-bookmark-create)
-        ("jbl" . #'consult-jj-bookmark)
-        ("jrr" . #'consult-jj-git-remote)
+
+        ("jm" . #'consult-jj-commit-describe)
+
         ("jwl" . #'consult-jj-workspace-list)
         ("jwa" . #'consult-jj-workspace-add)
         ("jwf" . #'consult-jj-workspace-forget)
         ("jwu" . #'consult-jj-workspace-update-stale)
-        ("jba" . #'consult-jj-bookmark-advance)
+
         ("jrb" . #'consult-jj-rebase-before)
         ("jra" . #'consult-jj-rebase-after)
-        ("jp" . #'consult-jj-git-push))
-  (:map ctl-x-map
-        ("v=" . #'consult-jj-modified-hunks)
-        ("vf" . #'consult-jj-modified-files)
-        ("vl" . #'consult-jj-log))
+        ("jro" . #'consult-jj-rebase-onto)
+
+        ("jgr" . #'consult-jj-git-remote)
+        ("jgf" . #'consult-jj-git-fetch)
+        ("jgi" . #'consult-jj-git-init)
+        ("jp" . #'consult-jj-git-push)
+
+        ("jcf" . #'consult-jj-conflicted-files)
+        ("jch" . #'consult-jj-conflicted-hunks))
+  (:map goto-map
+        ("r" . consult-jj-show-file-in-revision))
   (:map consult-jj-commit-map
         ("a" . #'consult-jj-commit-squash)
         ("m" . #'consult-jj-commit-describe)
@@ -120,6 +101,8 @@
   (consult-jj-diff-hl-mode 1)
   (require 'consult-jj-marginalia)
   (consult-jj-marginalia-mode 1)
+  (when (require 'consult-jj-capfs nil t)
+    (consult-jj-capfs-mode 1))
   (consult-jj-commit-two-line-mode 1))
 
 (use-package vc-jj
