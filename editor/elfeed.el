@@ -42,9 +42,6 @@
           (t (> date-a date-b)))))
 
 (use-package elfeed
-  :hook
-  ;; (elfeed-search-mode . scroll-lock-mode)
-  (elfeed-show-mode . scroll-lock-mode)
   :custom
   (elfeed-db-directory (expand-file-name "var/elfeed/db/" user-emacs-directory))
   (elfeed-enclosure-default-dir
@@ -91,6 +88,9 @@
      ("https://spacenews.com/feed/" :user/priority 2 space)
      ("https://www.navalnews.com/feed/" :user/priority 2 defense maritime)
      ("https://breakingdefense.com/feed/" :user/priority 1 defense technology)
+     ("https://www.twz.com/feed" :user/priority 2 defense technology)
+     ("https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=1282&max=20" :user/priority 2 defense nsa official)
+     ("https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=2&Site=1282&max=20" :user/priority 2 defense cybersecurity nsa official)
 
      ("https://feeds.aps.org/rss/recent/physics.xml" :user/priority 4 physics official)
      ("https://www.miniphysics.com/rss-blog.xml" :user/priority 4 physics learning)
@@ -124,24 +124,31 @@
      ("https://pmarca.substack.com/feed" :user/priority 5 entrepreneur)
 
      ("http://feeds.bbci.co.uk/news/world/rss.xml" :user/priority 6 news)
+     ("https://www.aboutamazon.com/rss/feed.rss" :user/priority 4 news company amazon official)
      ("https://feeds.bbci.co.uk/news/technology/rss.xml" :user/priority 4 news)
      ("https://feeds.bbci.co.uk/news/science_and_environment/rss.xml" :user/priority 4 news)
      ("https://www.aljazeera.com/xml/rss/all.xml" :user/priority 7 news)))
-  :config
-  ;; suppress warnings from using ace-link in elfeed
-  (cl-pushnew '(org-element org-element-parser) warning-suppress-types :test #'equal)
   :bind
   (:map elfeed-show-mode-map
         ("M-i" . #'+ace-link)
         ("n" . #'next-line)
         ("p" . #'previous-line)
         ("N" . #'elfeed-show-next)
-        ("l" . #'recenter-top-bottom)
+        ("." . #'recenter-top-bottom)
+        ("v" . #'scroll-up-command)
+        ("u" . #'scroll-down-command)
         ("M-i" . #'+ace-link-eww)
         ("P" . #'elfeed-show-prev))
   (:map elfeed-search-mode-map
-        ("l" . #'recenter-top-bottom)
-        ("v" . #'+elfeed-view))
+        ("n" . #'next-line)
+        ("p" . #'previous-line)
+        ("." . #'recenter-top-bottom)
+        ("v" . #'scroll-up-command)
+        ("u" . #'scroll-down-command)
+        ("V" . #'+elfeed-view))
   (:map +leader-map
         ("nr" . #'+elfeed-default)
-        ("nn" . #'+elfeed-news)))
+        ("nn" . #'+elfeed-news))
+  :config
+  ;; suppress warnings from using ace-link in elfeed
+  (cl-pushnew '(org-element org-element-parser) warning-suppress-types :test #'equal))

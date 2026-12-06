@@ -1,12 +1,4 @@
 ;;; -*- lexical-binding: t -*-
-(use-package consult-gh-jj-pr
-  :ensure (:type file :main "~/.emacs.d/lisp/consult-gh-jj-pr.el" :files ("consult-gh-jj-pr.el"))
-  :bind
-  (:map +leader-map
-        ("gpc" . #'+consult-gh-jj-pr-create)
-        ("gpe" . #'+consult-gh-jj-pr-edit)
-        ("gpk" . #'+consult-gh-jj-pr-close)))
-
 ;; in development. This config unloads and reloads the whole package when evaluated
 (use-package consult-jj
   :after consult
@@ -19,7 +11,8 @@
   :demand t
   :preface
   (unless IS-WORK
-    (dolist (feature '(consult-jj
+    (dolist (feature '(consult-jj-gh-pr
+                       consult-jj
                        consult-jj-jj
                        consult-jj-diff
                        consult-jj-bookmark
@@ -57,6 +50,7 @@
         ("jbl" . #'consult-jj-bookmark)
         ("jrr" . #'consult-jj-revset)
 
+        ("ja" . #'consult-jj-squash)
         ("ju" . #'consult-jj-undo)
         ("jn" . #'consult-jj-new-dwim)
 
@@ -103,7 +97,20 @@
   (consult-jj-marginalia-mode 1)
   (when (require 'consult-jj-capfs nil t)
     (consult-jj-capfs-mode 1))
+  (require 'consult-jj-gh-pr)
   (consult-jj-commit-two-line-mode 1))
+
+(use-package consult-jj-gh-pr
+  :ensure nil
+  :after consult-jj
+  :custom
+  (consult-jj-gh-pr-title-function #'consult-jj-gh-title-function-use-commit-message)
+  :bind
+  (:map +leader-map
+        ("gpc" . #'consult-jj-gh-pr-create)
+        ("gpe" . #'consult-jj-gh-pr-edit)
+        ("gpk" . #'consult-jj-gh-pr-close)
+        ("gpr" . #'consult-jj-gh-pr-reopen)))
 
 (use-package vc-jj
   :after project

@@ -78,7 +78,9 @@
         ("<C-m>" . #'+modal-back-to-indentation-insert)
         ("M-v" . undefined)
         ("C-v" . undefined)
+        ("C-l" . undefined)
         ("," . #'set-mark-command)
+        ("." . #'recenter-top-bottom)
         ("M-m" . #'+modal-back-to-indentation-insert)
         ("<C-m>" . #'+modal-back-to-indentation-insert)
         ("M-f" . #'+modal-forward-word-insert)
@@ -163,6 +165,9 @@
           mwheel-scroll
           mouse-drag-region
           next-line
+          ghostel--self-insert
+          eat--self-input
+          ghostel--send-event
           previous-line
           +escape
           forward-char

@@ -1,4 +1,6 @@
 ;;; -*- lexical-binding: t -*-
+(defvar +vertico-posframe-enabled t)
+
 (use-package minibuffer
   :ensure nil
   :hook
@@ -138,9 +140,51 @@
                             (call-interactively #'vertico-exit)))))
 
   (vertico-mode)
-  (unless vertico-multiform-mode
-    (vertico-multiform-mode 1))
   (vertico-indexed-mode))
+
+(use-package vertico-multiform
+  :ensure nil
+  :after vertico
+  :demand t
+  :custom
+  (vertico-multiform-categories
+   '((consult-location buffer)
+     (consult-grep buffer)
+     (imenu buffer)))
+  (vertico-multiform-commands
+   '((consult-line buffer)
+     (consult-jj-revision buffer (:not indexed))
+     (consult-jj-log buffer (:not indexed))
+     (consult-jj-rebase buffer (:not indexed))
+     (consult-jj-squash buffer (:not indexed))
+     (consult-jj-commit-squash buffer (:not indexed))))
+  :config
+  (unless vertico-multiform-mode
+    (vertico-multiform-mode 1)))
+
+(if +vertico-posframe-enabled
+    (use-package vertico-posframe
+      :after vertico
+      :custom
+      (vertico-multiform-categories
+       '((consult-location buffer (:not posframe))
+         (consult-grep buffer (:not posframe))
+         (imenu buffer (:not posframe))
+         (t posframe)))
+      (vertico-multiform-commands
+       '((consult-line buffer (:not posframe))
+         (consult-jj-revision buffer (:not posframe indexed))
+         (consult-ripgrep buffer (:not posframe))
+         (consult-jj-log buffer (:not posframe indexed))
+         (consult-jj-rebase buffer (:not posframe indexed))
+         (consult-jj-squash buffer (:not posframe indexed))
+         (consult-jj-commit-squash buffer (:not posframe indexed))
+         (consult-jj-revision buffer (:not posframe indexed))
+         (consult-git-grep buffer (:not posframe))
+         (consult-grep buffer (:not posframe))))
+      (vertico-posframe-fallback-mode #'vertico-buffer-mode)
+      :init
+      (vertico-posframe-mode)))
 
 (use-package prescient
   :config
@@ -176,29 +220,6 @@
 
 (use-package embark-consult
   :after (consult embark))
-
-(use-package vertico-posframe
-  :after vertico
-  :custom
-  (vertico-multiform-categories
-   '((consult-location buffer (:not posframe))
-     (consult-grep buffer (:not posframe))
-     (imenu buffer (:not posframe))
-     (t posframe)))
-  (vertico-multiform-commands
-   '((consult-line buffer (:not posframe))
-     (consult-jj-revision buffer (:not posframe indexed))
-     (consult-ripgrep buffer (:not posframe))
-     (consult-jj-log buffer (:not posframe indexed))
-     (consult-jj-rebase buffer (:not posframe indexed))
-     (consult-jj-squash buffer (:not posframe indexed))
-     (consult-jj-commit-squash buffer (:not posframe indexed))
-     (consult-jj-revision buffer (:not posframe indexed))
-     (consult-git-grep buffer (:not posframe))
-     (consult-grep buffer (:not posframe))))
-  (vertico-posframe-fallback-mode #'vertico-buffer-mode)
-  :init
-  (vertico-posframe-mode))
 
 (use-package consult-dir
   :custom
@@ -253,6 +274,7 @@
   :custom
   (consult-gh-prioritize-local-folder t)
   (consult-gh-dashboard-action #'consult-gh--dashboard-browse-url-action)
+  (consult-gh-pr-create-confirm-fill nil)
   :config
   (consult-gh-enable-default-keybindings)
   (let ((encoded-token

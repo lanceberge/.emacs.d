@@ -152,6 +152,13 @@
   :config
   (setq ediff-diff-options ""))
 
+(use-package diff
+  :ensure nil
+  :bind
+  (:map diff-mode-map
+        ("v" . scroll-up-command)
+        ("u" . scroll-down-command)))
+
 (use-package repeat
   :ensure nil
   :custom
@@ -405,7 +412,7 @@
   (:map eww-mode-map
         ("n" . #'next-line)
         ("p" . #'previous-line)
-        ("l" . #'recenter-top-bottom)
+        ("." . #'recenter-top-bottom)
         ("v" . #'scroll-up-command)))
 
 (use-package speedbar

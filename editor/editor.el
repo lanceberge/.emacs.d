@@ -23,6 +23,8 @@
      (consult-ripgrep . t)
      (embark-copy-as-kill . t)
      (tabspaces-switch-buffer-and-tab . t)
+     (consult-jj-ediff-file . t)
+     (consult-jj-ediff . t)
      (+ghostel-new . t)
      (t . nil)))
   :init
