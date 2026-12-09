@@ -3,7 +3,6 @@
 (require 'org)
 (require 'project)
 (require 'org-ql)
-
 (defgroup +org nil
   "Org editing extensions."
   :group 'org)

@@ -108,13 +108,22 @@
   :hook (markdown-ts-mode . +markdown-ts-setup-images)
   :bind
   (:map markdown-ts-mode-map
-        ("C-c y" . #'yank-media)
         ("C-<return>" . #'+markdown-ts-insert-heading-below)
         ("C-S-<return>" . #'+markdown-ts-insert-heading-above)
         ("C-j" . #'+markdown-ts-insert-heading-below)
         ("C-S-j" . #'+markdown-ts-insert-heading-above)
         ([remap +drag-stuff-up] . #'+markdown-ts-move-subtree-up)
         ([remap +drag-stuff-down] . #'+markdown-ts-move-subtree-down)))
+
+(use-package rich-yank
+  :ensure (:type file :main "~/.emacs.d/lisp/rich-yank.el" :files ("rich-yank.el"))
+  :demand t
+  :hook (markdown-ts-mode . +rich-yank-setup-markdown-media)
+  :bind
+  (:map org-mode-map
+        ("C-c y" . #'+rich-yank-org))
+  (:map markdown-ts-mode-map
+        ("C-c y" . #'+rich-yank-markdown)))
 
 (use-package text-mode
   :ensure nil

@@ -43,23 +43,9 @@
   (markdown-ts-renumber-list))
 
 (defun +markdown-ts-setup-images ()
-  "Enable clipboard image pastes and configured previews in Markdown."
-  (yank-media-handler "image/.*" #'+markdown-ts--yank-image)
+  "Enable configured image previews in Markdown."
   (when markdown-ts-inline-images
     (treesit-font-lock-recompute-features '(image-preview))))
-
-(defun +markdown-ts--yank-image (mime-type data)
-  "Save clipboard image DATA of MIME-TYPE and insert a relative image link."
-  (let* ((link (format "images/clipboard-%s.%s"
-                       (format-time-string "%Y%m%dT%H%M%S.%6N")
-                       (mailcap-mime-type-to-extension mime-type)))
-         (file (expand-file-name link (and buffer-file-name
-                                           (file-name-directory buffer-file-name))))
-         (coding-system-for-write 'no-conversion))
-    (atomic-change-group
-      (insert (format "![](%s)" link))
-      (make-directory (file-name-directory file) t)
-      (write-region data nil file nil 'silent nil 'excl))))
 
 (defun +markdown-ts--move-subtree (up)
   (let ((item (markdown-ts--list-item-at-point)))
