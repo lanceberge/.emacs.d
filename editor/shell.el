@@ -128,6 +128,8 @@
         ("RET" . #'+ghostel-semi-char-return)
         ("<return>" . #'+ghostel-semi-char-return)
         ("M-r" . #'consult-ghostel-history))
+  (:map ghostel-mode-map
+        ("M-RET" . #'+ghostel-compile))
   (:map +leader-map
         ("nt" . #'+ghostel-project))
   :config

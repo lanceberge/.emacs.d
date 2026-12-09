@@ -132,6 +132,7 @@ When called interactively, use the current buffer."
          'ghostel-mode
          'gptel-mode
          'kubernetes-mode
+         'ghostel-compile-view-mode
          'ibuffer-mode
          'opencode-session-mode))))
 

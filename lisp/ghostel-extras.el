@@ -1,9 +1,11 @@
 ;;; -*- lexical-binding: t -*-
 (require 'ghostel)
+(require 'ghostel-compile)
 (require 'agent-lisp)
 (require 'modal)
 (require 'consult)
 (require 'key-chord)
+(require 'project)
 
 (defvar-local +ghostel-completion-handoff-p nil
   "Non-nil while Bash owns input for completion in semi-char mode.")
@@ -24,6 +26,52 @@ ARG is passed through to `ghostel-project'.  Return its buffer."
       (with-current-buffer buffer
         (+insert-mode 1)))
     buffer))
+
+;;;###autoload
+(defun +ghostel-compile (command)
+  "Run COMMAND in a fresh Ghostel compilation buffer.
+Interactively, use the current Ghostel shell input if available,
+or read a shell command from the minibuffer."
+  (interactive
+   (list (let ((input (+ghostel--compile-input)))
+           (if (and input (not (string-blank-p input)))
+               input
+             (read-shell-command "Ghostel compile: " nil 'compile-history)))))
+  (let ((ghostel-compile-buffer-name (+ghostel--name-buffer command)))
+    (ghostel-compile command)))
+
+(defun +ghostel--compile-input ()
+  "Return the current Ghostel shell input when its bounds are known."
+  (when (and (derived-mode-p 'ghostel-mode)
+             (not (or ghostel--command-running +ghostel-command-running)))
+    (pcase ghostel--input-mode
+      ('line (ghostel--line-mode-input-text))
+      ('semi-char
+       (when-let* ((start (ghostel--cursor-row-input-start))
+                   (cursor ghostel--cursor-char-pos)
+                   ((<= start cursor)))
+         (let ((end (ghostel--line-mode-input-end-pos start)))
+           ;; A suffix after the cursor can be an unaccepted shell suggestion.
+           (when (<= end cursor)
+             (buffer-substring-no-properties start cursor))))))))
+
+(defun +ghostel--name-buffer (prompt)
+  "Return an unused compilation buffer name for PROMPT.
+Use the project name, or current directory name outside a project,
+and up to two words from PROMPT."
+  (let* ((project (project-current nil))
+         (project-label (if project
+                            (project-name project)
+                          (file-name-nondirectory
+                           (directory-file-name default-directory))))
+         (command-label (string-join (seq-take (split-string prompt) 2) " "))
+         (base (format "ghostel-compile %s %s" project-label command-label))
+         (name (format "*%s*" base))
+         (number 2))
+    (while (get-buffer name)
+      (setq name (format "*%s %d*" base number))
+      (cl-incf number))
+    name))
 
 ;;;###autoload
 (defun +ghostel-auto-semi-char-mode (buffer)

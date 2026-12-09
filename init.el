@@ -216,6 +216,7 @@
 (use-package server
   :ensure nil
   :if window-system ; enable server for gui emacs only
+  :demand t
   :config
   (unless (server-running-p)
     (condition-case err
