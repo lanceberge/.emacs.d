@@ -173,3 +173,41 @@ unless a nonzero and non-negative prefix is provided."
               (match-string 1 default-ref)
             "main")))
     (magit-find-file branch file)))
+
+(use-package diff-review
+  :vc (:url "https://github.com/xiaoxinghu/diff-review" :rev :newest)
+  :bind
+  (:map +normal-mode-map
+        ("jdr" . #'+consult-jj-diff-review-bookmark)))
+
+;;;###autoload
+(defun +consult-jj-diff-review-bookmark ()
+  "Review a local Jujutsu bookmark.
+Follow its Git branch when exported, or review the selected commit version."
+  (interactive)
+  (let* ((consult-jj-jj--global-flags
+          (cons "--ignore-working-copy" consult-jj-jj--global-flags))
+         (root (file-name-as-directory
+                (string-trim (consult-jj-jj--run default-directory "root"))))
+         (bookmarks (seq-remove #'consult-jj-bookmark-remote
+                                (consult-jj-bookmark--collect root))))
+    (unless bookmarks
+      (user-error "This workspace has no local bookmarks"))
+    (when-let* ((bookmark (consult-jj-read-bookmark bookmarks "Review bookmark: ")))
+      (let* ((name (consult-jj-bookmark-name bookmark))
+             (target (consult-jj-bookmark-target-commit bookmark))
+             (git-dir (expand-file-name
+                       (string-trim (consult-jj-jj--run root "git" "root"))
+                       root))
+             (default-directory (file-name-as-directory git-dir))
+             (ref (concat "refs/heads/" name))
+             (commit (or (and target (consult-jj-commit-commit-id target))
+                         (user-error "Bookmark %s does not point to a single commit" name)))
+             (exported (equal commit (car (ignore-errors
+                                            (process-lines "git" "rev-parse" "--verify"
+                                                           (concat ref "^{commit}"))))))
+             (review (if exported (concat name ".json")
+                       (concat "jj/" commit ".json"))))
+        (require 'diff-review)
+        (diff-review-find-file (expand-file-name review (expand-file-name "review/" git-dir))
+                               git-dir nil (if exported ref commit))))))
