@@ -22,9 +22,24 @@
         ("K" . #'+kubernetes-port-forward-kill)
         ("X" . #'kubernetes-contexts-use-context))
   (:map +modal-kubernetes-motion-mode-map
-        ("x" . #'kubernetes-execute-marks)))
+        ("x" . #'kubernetes-execute-marks))
+  :config
+  (add-hook 'kubernetes-redraw-hook #'+kubernetes-apply-section-visibility 90))
 
 ;; Port-forward stuff is from: https://github.com/kubernetes-el/kubernetes-el/commit/01305e7
+
+;;;###autoload
+(defun +kubernetes-apply-section-visibility ()
+  (when-let* ((buffer (get-buffer kubernetes-overview-buffer-name))
+              ((get-buffer-window buffer t)))
+    (with-current-buffer buffer
+      (when-let* ((section (get-text-property (point-min) 'magit-section))
+                  (root (cl-loop for s = section then (oref s parent)
+                                 while (oref s parent)
+                                 finally return s))
+                  ((marker-buffer (oref root start))))
+        (let ((inhibit-read-only t))
+          (magit-section-show root))))))
 
 (defvar +kubernetes-port-forward-buffer-prefix "*kubernetes port-forward: "
   "Prefix for Kubernetes port-forward buffers.")

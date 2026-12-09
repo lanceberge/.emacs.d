@@ -176,6 +176,7 @@
          (consult-jj-revision buffer (:not posframe indexed))
          (consult-ripgrep buffer (:not posframe))
          (consult-jj-log buffer (:not posframe indexed))
+         (consult-jj-timemachine (:not posframe))
          (consult-jj-rebase buffer (:not posframe indexed))
          (consult-jj-squash buffer (:not posframe indexed))
          (consult-jj-commit-squash buffer (:not posframe indexed))

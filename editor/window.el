@@ -1,6 +1,7 @@
 ;;; -*- lexical-binding: t -*-
 (setq split-width-threshold 100
-      switch-to-buffer-obey-display-actions t)
+      switch-to-buffer-obey-display-actions t
+      quit-window-kill-buffer t)
 
 (use-package +other-window-scroll-repeat
   :ensure nil

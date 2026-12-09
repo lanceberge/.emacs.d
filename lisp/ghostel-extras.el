@@ -148,15 +148,20 @@ takes effect for the freshly created terminal."
       (cond
        ((or ghostel--command-running (not (eq ghostel--input-mode 'semi-char)))
         (+ghostel-stop-waiting-for-prompt))
-       ((and (not ghostel--redraw-timer) (not ghostel--pending-redraw)
-             (ghostel--cursor-row-input-start))
-        (+ghostel-stop-waiting-for-prompt)
-        ;; Zsh can paint a history suggestion past its cursor.
-        (save-restriction
-          (narrow-to-region (point-min) ghostel--cursor-char-pos)
-          (ghostel-line-mode))
-        ;; Clear the shell's copy so later redraws show the input only once.
-        (ghostel--line-mode-clear-shell-readline))))))
+       ((not (or ghostel--redraw-timer ghostel--pending-redraw))
+        (when-let* ((input-start (ghostel--cursor-row-input-start))
+                    ((<= input-start ghostel--cursor-char-pos)))
+          (+ghostel-stop-waiting-for-prompt)
+          ;; Zsh can paint a suggestion as input beyond the cursor.  Drop
+          ;; that suffix so line mode can adopt the input and trim blank rows.
+          (let ((input-end (ghostel--line-mode-input-end-pos input-start)))
+            (when (< ghostel--cursor-char-pos input-end)
+              (let ((inhibit-read-only t)
+                    (inhibit-modification-hooks t))
+                (delete-region ghostel--cursor-char-pos input-end))))
+          (ghostel-line-mode)
+          ;; Clear the shell's copy so later redraws show the input only once.
+          (ghostel--line-mode-clear-shell-readline)))))))
 
 (defun +ghostel-stop-waiting-for-prompt ()
   (remove-hook 'ghostel-inhibit-redraw-functions #'+ghostel-prompt-redraw t)

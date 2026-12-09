@@ -89,6 +89,9 @@
      ("https://www.navalnews.com/feed/" :user/priority 2 defense maritime)
      ("https://breakingdefense.com/feed/" :user/priority 1 defense technology)
      ("https://www.twz.com/feed" :user/priority 2 defense technology)
+     ("https://www.dvidshub.net/rss/unit/7732" :user/priority 2 defense technology diu official)
+     ("https://www.war.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=20" :user/priority 2 defense dow official)
+     ("https://www.war.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=20" :user/priority 2 defense dow official)
      ("https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=1282&max=20" :user/priority 2 defense nsa official)
      ("https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=2&Site=1282&max=20" :user/priority 2 defense cybersecurity nsa official)
 

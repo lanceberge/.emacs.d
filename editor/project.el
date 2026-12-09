@@ -20,14 +20,14 @@
         ("v" . nil)
         ("$" . #'project-eshell)
         ("a" . nil)
-        ("o" . #'keyboard-quit)
-        ("s" . #'eat-project))
+        ("o" . #'keyboard-quit))
   (:map search-map
         ("f" . #'project-find-file)
         ("d" . #'project-find-dir)
         ("M-f" . #'project-root-find-file))
   :config
-  (add-hook 'project-find-functions #'+project-try-subproject))
+  (add-hook 'project-find-functions #'+project-try-subproject)
+  (bind-key "s" search-map project-prefix-map))
 
 ;; save project-local compile histories
 (use-package project-compile
