@@ -162,6 +162,19 @@
   (:map goto-map
         ("a" . #'+ghostel-llm-consult-buffer)))
 
+(use-package ghostel-llm-copy-as-format
+  :ensure (:type file :main "~/.emacs.d/lisp/ghostel-llm-copy-as-format/ghostel-llm-copy-as-format.el"
+                 :files ("ghostel-llm-copy-as-format.el"))
+  :unless IS-WORK2
+  :after (ghostel-llm selected)
+  :demand t
+  :init
+  (+modal-define-intersection-mode +ghostel-llm-mode selected-region-active-mode)
+  :bind
+  (:map +modal-ghostel-llm-selected-region-active-mode-map
+        ("Wm" . #'+ghostel-llm-copy-as-format-markdown)
+        ("Wo" . #'+ghostel-llm-copy-as-format-org)))
+
 (use-package eshell
   :custom
   (eshell-prefer-lisp-functions t)
