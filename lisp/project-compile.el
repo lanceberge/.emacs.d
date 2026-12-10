@@ -3,22 +3,13 @@
 (require 'compile)
 (require 'project)
 (require 'savehist)
+(require 'subr-x)
 
 (defvar +project-compile-histories nil
-  "Compile command histories keyed by expanded project root.")
+  "Compile command histories keyed by project root.")
 
 (defvar +project-compile-history nil
   "Dynamically bound compile command history for the current project.")
-
-;;;###autoload
-(defun +project-compile-history-get (root)
-  "Return the compile command history for project ROOT."
-  (alist-get root +project-compile-histories nil nil #'equal))
-
-;;;###autoload
-(defun +project-compile-history-put (root history)
-  "Store HISTORY as the compile command history for project ROOT."
-  (setf (alist-get root +project-compile-histories nil nil #'equal) history))
 
 ;;;###autoload
 (defun +project-compile (&optional prefix)
@@ -29,33 +20,29 @@
          (compilation-buffer-name-function
           (or project-compilation-buffer-name-function
               compilation-buffer-name-function))
-         (project-history (copy-sequence
-                           (+project-compile-history-get root)))
-         (+project-compile-history project-history)
-         (default-command (or (car +project-compile-history)
-                              (eval compile-command)))
+         (history (alist-get root +project-compile-histories nil nil #'equal))
+         (+project-compile-history (copy-sequence history))
          (command (if (or compilation-read-command prefix)
-                      (read-shell-command
-                       "Compile command: "
-                       nil
-                       '+project-compile-history)
-                    default-command)))
-    (+project-compile-history-put
-     root
-     (cons command (delete command project-history)))
-    (let ((compile-command default-command))
+                      (read-shell-command "Compile command: " nil
+                                          '+project-compile-history)
+                    (or (car history)
+                        (eval (if (derived-mode-p 'vc-compilation-mode)
+                                  (default-value 'compile-command)
+                                compile-command))))))
+    (when (or (null command) (string-blank-p command))
+      (user-error "No compile command"))
+    (setf (alist-get root +project-compile-histories nil nil #'equal)
+          (cons command (remove command history)))
+    (let ((compile-command command))
       (compile command (consp prefix)))))
 
-;;;###autoload
 (define-minor-mode +project-compile-save-hist-mode
-  "Persist project compile command histories with `savehist'."
+  "Persist project compile command histories with Savehist."
   :global t
   (if +project-compile-save-hist-mode
       (progn
-        (add-to-list 'savehist-additional-variables
-                     '+project-compile-histories)
-        (add-to-list 'savehist-ignored-variables
-                     '+project-compile-history))
+        (add-to-list 'savehist-additional-variables '+project-compile-histories)
+        (add-to-list 'savehist-ignored-variables '+project-compile-history))
     (setq savehist-additional-variables
           (delq '+project-compile-histories savehist-additional-variables))
     (setq savehist-ignored-variables

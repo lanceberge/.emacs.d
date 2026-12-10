@@ -31,11 +31,13 @@
 ;; save project-local compile histories
 (use-package project-compile
   :ensure (:type file :main "~/.emacs.d/lisp/project-compile.el" :files ("project-compile.el"))
-  :hook
-  (savehist-mode . +project-compile-save-hist-mode)
+  :demand t
   :bind
   (:map project-prefix-map
-        ("c" . #'+project-compile)))
+        ("c" . #'+project-compile))
+  :config
+  (+project-compile-save-hist-mode 1)
+  (advice-add 'project-compile :override #'+project-compile))
 
 (use-package project-extras
   :ensure (:type file :main "~/.emacs.d/lisp/project-extras.el" :files ("project-extras.el")))
