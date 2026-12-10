@@ -138,6 +138,7 @@
                           (append electric-pair-pairs '((?< . ?>)))))))
 
 (use-package ediff-conflicts
+  :disabled t
   :ensure (:type file :main "~/.emacs.d/lisp/ediff-conflicts.el" :files ("ediff-conflicts.el"))
   :custom
   (+ediff-conflicts-files-function #'+jj-conflicted-files))
@@ -213,6 +214,15 @@
     (+mark-whole-lines 1))
   (call-interactively #'indent-rigidly))
 
+(defun +compilation-recenter-source ()
+  "Center the source line visited from a compilation or grep buffer."
+  (when (and (eq (current-buffer) (window-buffer))
+             (buffer-live-p next-error-last-buffer)
+             (not (eq (current-buffer) next-error-last-buffer))
+             (with-current-buffer next-error-last-buffer
+               (derived-mode-p 'compilation-mode)))
+    (recenter)))
+
 (use-package compile
   :ensure nil
   :commands
@@ -225,6 +235,7 @@
                  (inhibit-same-window . t)))
   :hook
   (compilation-filter . ansi-color-compilation-filter)
+  (next-error . +compilation-recenter-source)
   :bind
   (:map compilation-mode-map
         ("R" . #'recompile)))
@@ -393,7 +404,7 @@
   :bind
   (:map view-mode-map
         ("v" . #'View-scroll-page-forward)
-        ("p")
+        ("u" . #'View-scroll-page-backward)
         ("n")
         ("<")
         (">")))

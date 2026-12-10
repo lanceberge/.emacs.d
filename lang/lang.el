@@ -36,9 +36,10 @@
 (use-package json-mode
   :ensure nil)
 
-;; (use-package go-mode
-;; :hook
-;; (go-mode . (lambda () (setq-local use-tabs-mode t))))
+(use-package go-mode
+  :disabled t
+  :hook
+  (go-mode . (lambda () (setq-local use-tabs-mode t))))
 
 (use-package go-ts-mode
   :ensure nil

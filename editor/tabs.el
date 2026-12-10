@@ -44,9 +44,9 @@
         ("p" . #'+project-tab-switch-project-command)
         ("j" . #'+project-tab-switch-other-project-command))
   (:map +forward-map
-        ("t" . #'+project-tab-next))
+        ("t" . #'+project-tab-next-project-command))
   (:map +backward-map
-        ("t" . #'+project-tab-prev)))
+        ("t" . #'+project-tab-prev-project-command)))
 
 (use-package consult-project-tab
   :ensure (:type file :main "~/.emacs.d/lisp/project-tab/consult-project-tab.el" :files ("consult-project-tab.el"))
@@ -61,7 +61,10 @@
   (tabspaces-keymap-prefix nil)
   (tabspaces-session-auto-restore t)
   :hook
-  (tab-bar-mode . tabspaces-mode))
+  (tab-bar-mode . tabspaces-mode)
+  :bind
+  (:map project-prefix-map
+        ("x" . #'tab-bar-close-tab)))
 
 (use-package tabspace-extras
   :ensure (:type file :main "~/.emacs.d/lisp/tabspace-extras.el" :files ("tabspace-extras.el"))

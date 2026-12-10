@@ -49,8 +49,9 @@
                '(eat-mode eat--line-input-ring eat--line-input-ring-index)))
 
 (use-package eat-extras
+  :disabled t
   :ensure (:type file :main "~/.emacs.d/lisp/eat-extras.el" :files ("eat-extras.el"))
-  :after key-chord
+  :after key-chord eat
   :hook
   (eat-eshell-exec . +eat-eshell-use-modal-cursor)
   :bind

@@ -118,7 +118,7 @@
         ("C-k" . #'kill-line))
   (:map vertico-map
         ("C-;" . #'vertico-quick-exit)
-        ("C-<return>" . #'vertico-quick-embark)
+        ("M-RET" . #'vertico-quick-embark)
         ("S-<return>" . #'vertico-quick-exit)
         ("M-h" . #'vertico-directory-up)
         ("M-P" . #'+consult-toggle-preview)
@@ -230,12 +230,9 @@
   (:map goto-map
         ("d" . #'consult-dir)))
 
-(use-package ctrlf)
-
-;; TODO integrate with consult-vc
-(use-package consult-git-log-grep
-  :custom
-  (consult-git-log-grep-open-function #'magit-show-commit))
+:; TODO experiment
+(use-package ctrlf
+  :disabled t)
 
 (use-package consult-omni
   :unless IS-WORK2

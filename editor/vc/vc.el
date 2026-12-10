@@ -108,36 +108,12 @@ unless a nonzero and non-negative prefix is provided."
   (interactive "p")
   (magit-diff-range (format "HEAD~%d" arg)))
 
-(use-package git-timemachine
-  :after modal
-  :commands (git-timemachine)
-  :init
-  (+modal-define-intersection-mode git-timemachine-mode +motion-mode)
-  :hook (git-timemachine-mode . +git-timemachine-setup)
-  :bind
-  (:map +leader-map
-        ("gt" . #'git-timemachine))
-  (:map git-timemachine-mode-map
-        ("M" . #'+mark-whole-lines))
-  (:map +modal-git-timemachine-motion-mode-map
-        ("q" . #'git-timemachine-quit)))
-
-(defun +git-timemachine-setup ()
-  "Set up motion mode for git-timemachine."
-  (+motion-mode 1))
-
-(declare-function majutsu-toplevel "majutsu-jj")
-(declare-function diff-hl-update "diff-hl")
-(defvar diff-hl-disable-on-remote)
-(defvar diff-hl-mode)
-
 (use-package diff-hl
   :defer 3.0
   :hook
   (dired-mode . diff-hl-dired-mode)
   (magit-pre-refresh . diff-hl-magit-pre-refresh)
   (magit-post-refresh . diff-hl-magit-post-refresh)
-  (+jj-post-new-hook . +majutsu-diff-hl-post-refresh)
   :bind
   (:map +backward-map
         ("h" . #'+diff-hl-previous-hunk))

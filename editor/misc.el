@@ -23,4 +23,9 @@
    http-method
    http-relation
    http-status-code
-   media-type))
+   media-type)
+  :bind
+  (:map help-map
+        ("h" . nil)
+        ("hh" . #'http-header)
+        ("hs" . #'http-status-code)))

@@ -19,7 +19,6 @@
         ("C-g" . #'keyboard-quit)
         ("v" . nil)
         ("$" . #'project-eshell)
-        ("a" . nil)
         ("o" . #'keyboard-quit))
   (:map search-map
         ("f" . #'project-find-file)
