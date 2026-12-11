@@ -2,8 +2,6 @@
 ;; in development. This config unloads and reloads the whole package when evaluated
 (use-package consult-jj
   :after consult
-  :load-path ("~/code/consult-jj/"
-              "~/code/consult-jj/extensions/")
   :ensure `(,@(when IS-WORK
                 '(:host github
                         :repo "lanceberge/consult-jj"
@@ -11,6 +9,8 @@
   :demand t
   :preface
   (unless IS-WORK
+    (add-to-list 'load-path "~/code/consult-jj/")
+    (add-to-list 'load-path "~/code/consult-jj/extensions/")
     (dolist (feature '(consult-jj-gh-pr
                        consult-jj
                        consult-jj-jj
@@ -38,6 +38,7 @@
   :custom
   (consult-jj-commit-abandon-confirm nil)
   (consult-jj-commit-squash-description-style 'use-destination-description)
+  (consult-jj-git-clone-dir "~/code")
   :bind
   (:map +normal-mode-map
         ("jl" . #'consult-jj-log)
@@ -69,6 +70,7 @@
         ("jgf" . #'consult-jj-git-fetch)
         ("jgi" . #'consult-jj-git-init)
         ("jp" . #'consult-jj-git-push)
+        ("jgc" . #'consult-jj-git-clone)
 
         ("jcf" . #'consult-jj-conflicted-files)
         ("jch" . #'consult-jj-conflicted-hunks))
@@ -105,12 +107,16 @@
   :after consult-jj
   :custom
   (consult-jj-gh-pr-title-function #'consult-jj-gh-title-function-use-commit-message)
+  (consult-jj-pr-create-destination-branch-function #'consult-jj-pr-create-destination-branch-use-trunk)
   :bind
   (:map +leader-map
         ("gpc" . #'consult-jj-gh-pr-create)
         ("gpe" . #'consult-jj-gh-pr-edit)
+        ("gpo" . #'consult-jj-gh-pr-open-externally)
         ("gpk" . #'consult-jj-gh-pr-close)
-        ("gpr" . #'consult-jj-gh-pr-reopen)))
+        ("gpr" . #'consult-jj-gh-pr-reopen)
+        ("gpd" . #'consult-jj-gh-pr-mark-draft)
+        ("gpt" . #'consult-jj-gh-pr-toggle-draft)))
 
 (use-package vc-jj
   :after project
