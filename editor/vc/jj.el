@@ -105,12 +105,16 @@
   :after consult-jj
   :custom
   (consult-jj-gh-pr-title-function #'consult-jj-gh-title-function-use-commit-message)
+  (consult-jj-pr-create-destination-branch-function #'consult-jj-pr-create-destination-branch-use-trunk)
   :bind
   (:map +leader-map
         ("gpc" . #'consult-jj-gh-pr-create)
         ("gpe" . #'consult-jj-gh-pr-edit)
+        ("gpo" . #'consult-jj-gh-pr-open-externally)
         ("gpk" . #'consult-jj-gh-pr-close)
-        ("gpr" . #'consult-jj-gh-pr-reopen)))
+        ("gpr" . #'consult-jj-gh-pr-reopen)
+        ("gpd" . #'consult-jj-gh-pr-mark-draft)
+        ("gpt" . #'consult-jj-gh-pr-toggle-draft)))
 
 (use-package vc-jj
   :after project
