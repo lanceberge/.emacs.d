@@ -23,20 +23,21 @@ pipe whole buffer."
 ;;;###autoload
 (defun +file-name-kill-ring-save (&optional project-relative)
   "Copy the current file name to the kill ring and system clipboard.
-With a prefix argument, copy the path relative to the project root."
+With prefix argument PROJECT-RELATIVE, use the path relative to the project root.
+If the buffer visits no file, always copy its buffer name."
   (interactive "P")
-  (unless buffer-file-name
-    (user-error "Current buffer is not visiting a file"))
-  (let ((file-name
-         (if project-relative
-             (let ((project (project-current nil (file-name-directory buffer-file-name))))
-               (unless project
-                 (user-error "Current file is not in a project"))
-               (file-relative-name buffer-file-name (project-root project)))
-           buffer-file-name)))
-    (kill-new file-name)
-    (gui-set-selection 'CLIPBOARD file-name)
-    (message "Copied file name: %s" file-name)))
+  (let ((name
+         (cond
+          ((null buffer-file-name) (buffer-name))
+          ((not project-relative) buffer-file-name)
+          (t
+           (let ((project (project-current nil (file-name-directory buffer-file-name))))
+             (unless project
+               (user-error "Current file is not in a project"))
+             (file-relative-name buffer-file-name (project-root project)))))))
+    (kill-new name)
+    (gui-set-selection 'CLIPBOARD name)
+    (message "Copied %s name: %s" (if buffer-file-name "file" "buffer") name)))
 
 (defun text-to-clipboard ()
   "Pop up a temporary buffer to collect text to send to the clipboard.
