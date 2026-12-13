@@ -106,8 +106,15 @@
   :ensure (:type file :main "~/.emacs.d/lisp/markdown-extras.el" :files ("markdown-extras.el"))
   :after markdown-ts-mode
   :demand t
+  :init
+  (+modal-define-intersection-mode markdown-ts-mode +insert-mode)
+  (+modal-define-intersection-mode markdown-ts-mode +normal-mode)
   :hook (markdown-ts-mode . +markdown-ts-setup-images)
   :bind
+  (:map +modal-markdown-ts-insert-mode-map
+        ("C-y" . #'+markdown-yank))
+  (:map +modal-markdown-ts-normal-mode-map
+        ("y" . #'+markdown-yank))
   (:map markdown-ts-mode-map
         ("C-<return>" . #'+markdown-ts-insert-heading-below)
         ("C-S-<return>" . #'+markdown-ts-insert-heading-above)

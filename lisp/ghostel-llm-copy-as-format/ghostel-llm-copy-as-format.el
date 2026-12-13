@@ -1,4 +1,4 @@
-;;; ghostel-llm-copy-as-format.el --- Copy tables from LLM terminals -*- lexical-binding: t -*-
+;;; ghostel-llm-copy-as-format.el --- Copy and yank tables from LLM terminals -*- lexical-binding: t -*-
 
 (require 'cl-lib)
 (require 'ghostel-llm)
@@ -8,7 +8,7 @@
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format-markdown ()
-  "Copy the selected Ghostel LLM table as Markdown."
+  "Copy the Ghostel LLM selection, converting tables to Markdown."
   (interactive)
   (+ghostel-llm-copy-as-format--dispatch
    #'+ghostel-llm-copy-as-format-markdown--codex
@@ -16,7 +16,7 @@
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format-org ()
-  "Copy the selected Ghostel LLM table as an Org table."
+  "Copy the Ghostel LLM selection, converting tables to Org."
   (interactive)
   (+ghostel-llm-copy-as-format--dispatch
    #'+ghostel-llm-copy-as-format-org--codex
@@ -24,63 +24,139 @@
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format-markdown--codex ()
-  "Copy the selected Codex table as Markdown."
+  "Copy the Codex selection, converting tables to Markdown."
   (interactive)
   (+ghostel-llm-copy-as-format--copy 'codex 'markdown))
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format-org--codex ()
-  "Copy the selected Codex table as an Org table."
+  "Copy the Codex selection, converting tables to Org."
   (interactive)
   (+ghostel-llm-copy-as-format--copy 'codex 'org))
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format-markdown--claude ()
-  "Copy the selected Claude Code table as Markdown."
+  "Copy the Claude Code selection, converting tables to Markdown."
   (interactive)
   (+ghostel-llm-copy-as-format--copy 'claude 'markdown))
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format-org--claude ()
-  "Copy the selected Claude Code table as an Org table."
+  "Copy the Claude Code selection, converting tables to Org."
   (interactive)
   (+ghostel-llm-copy-as-format--copy 'claude 'org))
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format--dispatch (codex claude)
   "Call CODEX or CLAUDE according to the current Ghostel command."
+  (pcase (+ghostel-llm-copy-as-format--provider)
+    ('codex (funcall codex))
+    ('claude (funcall claude))
+    (_ (user-error "Unknown Ghostel LLM command: %s" +ghostel-llm-command))))
+
+(defun +ghostel-llm-copy-as-format--provider ()
+  "Return the current Ghostel LLM provider, or nil for other commands."
   (let ((program (file-name-nondirectory
                   (or (car (split-string-shell-command +ghostel-llm-command)) ""))))
-    (cond ((string-prefix-p "codex" program) (funcall codex))
-          ((string-prefix-p "claude" program) (funcall claude))
-          (t (user-error "Unknown Ghostel LLM command: %s" +ghostel-llm-command)))))
+    (cond ((string-prefix-p "codex" program) 'codex)
+          ((string-prefix-p "claude" program) 'claude))))
+
+(defun +ghostel-llm-copy-as-format--setup ()
+  "Track copy origins while the Ghostel LLM mode is active."
+  (cond ((and +ghostel-llm-mode
+              (eq filter-buffer-substring-function #'ghostel--filter-buffer-substring))
+         (setq-local filter-buffer-substring-function #'+ghostel-llm-copy-as-format--filter))
+        ((and (not +ghostel-llm-mode)
+              (eq filter-buffer-substring-function #'+ghostel-llm-copy-as-format--filter))
+         (setq-local filter-buffer-substring-function #'ghostel--filter-buffer-substring))))
+
+(defun +ghostel-llm-copy-as-format--filter (beg end delete)
+  "Record the origin of text Ghostel copies from BEG to END with DELETE."
+  (let ((column (save-excursion (goto-char (min beg end)) (current-column)))
+        (text (ghostel--filter-buffer-substring beg end delete)))
+    (when-let* ((provider (+ghostel-llm-copy-as-format--provider)))
+      (put-text-property 0 (length text) '+ghostel-llm-origin (cons provider column) text))
+    text))
+
+(add-hook '+ghostel-llm-mode-hook #'+ghostel-llm-copy-as-format--setup)
+;; Keep the origin in the kill ring, out of pasted text.
+(unless (eq yank-excluded-properties t)
+  (add-to-list 'yank-excluded-properties '+ghostel-llm-origin))
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format--copy (provider format)
-  "Copy the active region from PROVIDER in table FORMAT."
+  "Copy the active region, converting PROVIDER tables to FORMAT."
   (unless (use-region-p)
     (user-error "Select a table first"))
   (let* ((beg (region-beginning))
-         ;; A selection starting at the first letter still has screen columns.
          (indent (save-excursion (goto-char beg) (current-column)))
-         (text (concat (make-string indent ?\s)
-                       (substring-no-properties (filter-buffer-substring beg (region-end)))))
-         (lines (split-string (string-trim text "\\(?:[ \t]*\n\\)+" "[ \t\n\r]+") "\n"))
-         (first (car lines)))
-    ;; The first line of a response can share a column with the TUI bullet.
-    (setcar lines (replace-regexp-in-string "^\\([ \t]*\\)[•●⏺] " "\\1  " first))
-    (let* ((header-rule (rx bos (* blank) (+ "━") (* (+ blank) (+ "━")) (* blank) eos))
-           (rule (and (eq provider 'codex)
-                      (seq-find (lambda (s) (string-match-p header-rule s)) lines)))
-           (boxed (string-match-p (rx bos (* blank) (any "┌╭│")) (car lines)))
-           (rows (cond (rule (+ghostel-llm-copy-as-format--codex-grid lines rule))
-                       (boxed (+ghostel-llm-copy-as-format--box-grid lines))
-                       (t (+ghostel-llm-copy-as-format--pipe-table lines)))))
-      (kill-new
-       (if (and (eq format 'markdown) (not (or rule boxed)))
-           ;; Preserve the source's Markdown escapes and alignment markers.
-           (mapconcat #'string-trim lines "\n")
-         (+ghostel-llm-copy-as-format--render rows format))))))
+         ;; Ghostel’s default copy filter also strips trailing spaces from prose.
+         (text (substring-no-properties
+                (ghostel--filter-soft-wraps (buffer-substring beg (region-end))))))
+    (kill-new (or (+ghostel-llm-copy-as-format--convert text provider indent format)
+                  (user-error "Select a table including its header divider")))))
+
+(defun +ghostel-llm-copy-as-format--convert (text provider indent format)
+  "Convert PROVIDER tables in TEXT starting at column INDENT to FORMAT.
+Return nil when no tables were found."
+  (let ((lines (split-string text "\n")) output found)
+    (while lines
+      ;; Restore screen columns and remove response bullets only for parsing.
+      (let* ((first (concat (make-string indent ?\s) (car lines)))
+             (header (replace-regexp-in-string "^\\([ \t]*\\)[•●⏺] " "\\1  " first))
+             (table (+ghostel-llm-copy-as-format--table-at
+                     (cons header (cdr lines)) provider format)))
+        (setq indent 0)
+        (if table
+            (progn
+              (push (car table) output)
+              (setq lines (nthcdr (cdr table) lines)
+                    found t))
+          (push (pop lines) output))))
+    (when found (string-join (nreverse output) "\n"))))
+
+(defun +ghostel-llm-copy-as-format--table-at (lines provider format)
+  "Return (TEXT . LINE-COUNT) for a PROVIDER table starting at LINES in FORMAT."
+  (let ((first (car lines))
+        (divider (or (cadr lines) ""))
+        table rows pipes)
+    (cond
+     ((and (eq provider 'codex)
+           (not (string-blank-p first))
+           (string-match-p (rx bos (* blank) (+ "━") (* (+ blank) (+ "━")) (* blank) eos)
+                           divider))
+      ;; Codex pads cells one space inside the rule.  Prose can start
+      ;; flush with the rule immediately after the last row.
+      (let* ((margin (substring divider 0 (string-search "━" divider)))
+             (padded (concat margin " "))
+             (prefix (if (string-prefix-p padded first) padded margin))
+             (separator (string-replace "━" "─" divider))
+             (body (seq-take-while
+                    (lambda (line)
+                      (or (equal line separator)
+                          (and (string-prefix-p prefix line)
+                               (not (string-blank-p line)))))
+                    (cddr lines))))
+        (setq table (cons first (cons divider body))
+              rows (+ghostel-llm-copy-as-format--codex-grid table divider))))
+     ((string-match-p (rx bos (* blank) (any "┌╭│")) first)
+      (setq table (seq-take-while
+                   (lambda (line) (string-match-p (rx bos (* blank) (any "┌╭│├└╰")) line))
+                   lines))
+      (when (seq-some (lambda (line) (string-search "├" line)) table)
+        (setq rows (+ghostel-llm-copy-as-format--box-grid table))))
+     ((and (string-search "|" first)
+           (string-search "|" divider)
+           (string-match-p (rx bos (+ (any blank ":|-")) eos) divider))
+      (setq table (seq-take-while (lambda (line) (string-search "|" line)) lines)
+            rows (+ghostel-llm-copy-as-format--pipe-table table)
+            pipes t)))
+    (when rows
+      (cons (if (and pipes (eq format 'markdown))
+                ;; Preserve Markdown escapes and alignment markers.
+                (mapconcat #'string-trim table "\n")
+              (+ghostel-llm-copy-as-format--render rows format))
+            (length table)))))
 
 ;;;###autoload
 (defun +ghostel-llm-copy-as-format--render (rows format)

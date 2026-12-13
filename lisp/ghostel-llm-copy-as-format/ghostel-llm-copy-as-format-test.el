@@ -2,6 +2,7 @@
 
 (require 'ert)
 (require 'ghostel-llm-copy-as-format)
+(require 'rich-yank)
 (require 'selected)
 
 (defmacro +ghostel-llm-copy-as-format-test--with-selection (command text &rest body)
@@ -75,6 +76,105 @@
     (+ghostel-llm-copy-as-format-test--check-copy
      "| Latin | English |\n| --- | --- |\n| 日本 | vulpēs |\n| umbra | shadow |"
      '(("Latin" "English") hline ("日本" "vulpēs") ("umbra" "shadow")))))
+
+(ert-deftest +ghostel-llm-copy-as-format-test-mixed-codex-selection ()
+  (let ((prefix "  ## 7. When I'd use each approach\n\n")
+        (suffix "\n  After\n\n•  Keep this | verbatim.  \n"))
+    (+ghostel-llm-copy-as-format-test--with-selection "codex"
+        (concat "skip" prefix
+                "   Situation    Approach
+  ━━━━━━━━━━━  ━━━━━━━━━━━
+   Knowledge    Load docs
+  ───────────  ───────────
+   Process      Use skill" suffix)
+      (set-mark (+ (point-min) 4))
+      (call-interactively #'+ghostel-llm-copy-as-format-markdown)
+      (should (equal (car kill-ring)
+                     (concat prefix "| Situation | Approach |
+| --- | --- |
+| Knowledge | Load docs |
+| Process | Use skill |" suffix)))
+      (call-interactively #'+ghostel-llm-copy-as-format-org)
+      (should (equal (car kill-ring)
+                     (concat prefix "| Situation | Approach  |
+|-----------+-----------|
+| Knowledge | Load docs |
+| Process   | Use skill |" suffix))))))
+
+(ert-deftest +ghostel-llm-copy-as-format-test-multiple-tables ()
+  (+ghostel-llm-copy-as-format-test--with-selection "claude"
+      "\n•  Before
+  ┌───┬───┐
+  │ A │ B │
+  ├───┼───┤
+  │ x │ y │
+  └───┴───┘
+Between
+  | C | D |
+  |:-|-:|
+  |u|v|
+After\n"
+    (call-interactively #'+ghostel-llm-copy-as-format-markdown)
+    (should (equal (car kill-ring)
+                   "\n•  Before\n| A | B |\n| --- | --- |\n| x | y |\nBetween\n| C | D |\n|:-|-:|\n|u|v|\nAfter\n"))
+    (call-interactively #'+ghostel-llm-copy-as-format-org)
+    (should (equal (car kill-ring)
+                   "\n•  Before\n| A | B |\n|---+---|\n| x | y |\nBetween\n| C | D |\n|---+---|\n| u | v |\nAfter\n"))))
+
+(ert-deftest +ghostel-llm-copy-as-format-test-yank-table ()
+  (+ghostel-llm-copy-as-format-test--with-selection "codexp"
+      "•  A     B\n  ━━━━  ━━━━\n   x     y\n\nAfter"
+    (set-mark (+ (point-min) 3))
+    (call-interactively (key-binding (kbd "M-w")))
+    (let ((raw (car kill-ring)))
+      (should (equal raw "A     B\n  ━━━━  ━━━━\n   x     y\n\nAfter"))
+      (with-temp-buffer
+        (+org-yank)
+        (should (equal (buffer-string) "| A | B |\n|---+---|\n| x | y |\n\nAfter"))
+        (should-not (get-text-property (point-min) '+ghostel-llm-origin))
+        (erase-buffer)
+        (kill-new "newer")
+        (+markdown-yank 2)
+        (should (equal (buffer-string) "| A | B |\n| --- | --- |\n| x | y |\n\nAfter"))
+        (erase-buffer)
+        (yank)
+        (should (equal (buffer-string) raw))
+        (should-not (get-text-property (point-min) '+ghostel-llm-origin))))))
+
+(ert-deftest +ghostel-llm-copy-as-format-test-yank-read-only-table ()
+  ;; Unequal cell widths force Org to edit the copied rows during alignment.
+  (+ghostel-llm-copy-as-format-test--with-selection "codex"
+      (propertize "   A     B\n  ━━━━  ━━━━\n   x     yy" 'read-only t)
+    (call-interactively (key-binding (kbd "M-w")))
+    (with-temp-buffer
+      (org-mode)
+      (+insert-mode 1)
+      (call-interactively (key-binding (kbd "C-y")))
+      (should (equal (buffer-string) "| A | B  |\n|---+----|\n| x | yy |"))
+      (should (get-text-property 0 'read-only (car kill-ring))))))
+
+(ert-deftest +ghostel-llm-copy-as-format-test-yank-fallback ()
+  (+ghostel-llm-copy-as-format-test--with-selection "claude"
+      "│ incomplete │\n├─────┼────┤\n│ different │ count │"
+    (kill-ring-save (region-beginning) (region-end))
+    (with-temp-buffer
+      (+org-yank)
+      (should (equal (buffer-string) (car kill-ring)))
+      (erase-buffer)
+      (kill-new "  | A | B |\n  |---|---|\n  | x | y |")
+      (+markdown-yank)
+      (should (equal (buffer-string) (car kill-ring))))))
+
+(ert-deftest +ghostel-llm-copy-as-format-test-yank-bindings ()
+  (dolist (spec '((org-mode +org-yank +rich-yank-org)
+                  (markdown-ts-mode +markdown-yank +rich-yank-markdown)))
+    (with-temp-buffer
+      (funcall (car spec))
+      (+normal-mode 1)
+      (should (eq (key-binding "y") (cadr spec)))
+      (should (eq (key-binding (kbd "C-c y")) (caddr spec)))
+      (+insert-mode 1)
+      (should (eq (key-binding (kbd "C-y")) (cadr spec))))))
 
 (ert-deftest +ghostel-llm-copy-as-format-test-invalid-selection-preserves-kill-ring ()
   (dolist (text '("prose with a | in it"

@@ -3,6 +3,7 @@
 ;; Package-Requires: ((emacs "29.1") (org-rich-yank "0.3.2"))
 
 ;;; Commentary:
+;; Transform Ghostel tables on ordinary yanks.
 ;; Dispatch clipboard media through yank-media and format text for the
 ;; destination buffer using org-rich-yank's source metadata.
 
@@ -25,6 +26,20 @@
   "Directory for pasted images, relative to the Markdown file."
   :type 'directory
   :group '+rich-yank)
+
+(declare-function +ghostel-llm-copy-as-format--convert "ghostel-llm-copy-as-format")
+
+;;;###autoload
+(defun +org-yank (&optional arg)
+  "Yank like `yank' with ARG, converting Ghostel LLM tables to Org."
+  (interactive "*P")
+  (+rich-yank--tables 'org arg))
+
+;;;###autoload
+(defun +markdown-yank (&optional arg)
+  "Yank like `yank' with ARG, converting Ghostel LLM tables to Markdown."
+  (interactive "*P")
+  (+rich-yank--tables 'markdown arg))
 
 ;;;###autoload
 (defun +rich-yank-org (&optional choose-media)
@@ -57,7 +72,7 @@ With a prefix argument CHOOSE-MEDIA, prompt for the media type if available."
                 ">)\n")))))
 
 ;;;###autoload
-(defalias '+org-yank #'+rich-yank-org)
+(defalias '+org-rich-yank #'+rich-yank-org)
 
 ;;;###autoload
 (defalias '+markdown-ts-yank #'+rich-yank-markdown)
@@ -66,6 +81,22 @@ With a prefix argument CHOOSE-MEDIA, prompt for the media type if available."
 (defun +rich-yank-setup-markdown-media ()
   "Register the Markdown clipboard image handler in the current buffer."
   (yank-media-handler "image/.*" #'+rich-yank--markdown-image))
+
+(defun +rich-yank--tables (format arg)
+  "Yank with ARG, formatting recognized Ghostel tables for FORMAT."
+  (let* ((transform
+          (lambda (text)
+            (if-let* ((origin (get-text-property 0 '+ghostel-llm-origin text)))
+                ;; Partial or malformed tables should still paste normally.
+                (or (ignore-error user-error
+                      ;; Org aligns cells before yank removes Ghostel's
+                      ;; read-only properties, so format a plain copy.
+                      (+ghostel-llm-copy-as-format--convert
+                       (substring-no-properties text) (car origin) (cdr origin) format))
+                    text)
+              text)))
+         (yank-transform-functions (cons transform yank-transform-functions)))
+    (yank arg)))
 
 ;;;###autoload
 (defun +rich-yank--media-if-available (&optional choose-media)

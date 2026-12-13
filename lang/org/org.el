@@ -51,10 +51,17 @@
 (use-package org-extras
   :ensure (:type file :main "~/.emacs.d/lisp/org-extras.el" :files ("org-extras.el"))
   :after org
+  :init
+  (+modal-define-intersection-mode org-mode +insert-mode)
+  (+modal-define-intersection-mode org-mode +normal-mode)
   :hook (org-mode . +org-enable-format-on-save)
   :custom
   (+org-directory "~/org/")
   :bind
+  (:map +modal-org-insert-mode-map
+        ("C-y" . #'+org-yank))
+  (:map +modal-org-normal-mode-map
+        ("y" . #'+org-yank))
   (:map org-mode-map
         ([remap apheleia-format-buffer] . #'+format-org)
         ([remap next-line] . #'+org-down)
