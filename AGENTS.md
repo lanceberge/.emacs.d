@@ -1,9 +1,4 @@
 ## Rules
-- After editing Emacs Lisp files, once you have finalized all changes, eval each modified buffer via `emacsclient`. Run this for each file you modified (substitute the absolute path):
-
-```sh
-emacsclient -e '(+agent-lisp-eval-buffer "/abs/path/to/file.el")'
-```
 
 - All custom functions and variables, except eshell alias commands, should be named starting with `+`.
 - If you encounter changes you didn't make, assume the user made them and wants to keep them. Do not undo them

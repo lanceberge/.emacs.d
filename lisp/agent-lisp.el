@@ -435,24 +435,34 @@ the region starts at `:line' and ends after `:mark'."
       locations)))
 
 ;;;###autoload
-(defun +agent-lisp-apheleia-file (file apply-format)
-  "Check FILE with Apheleia and optionally write formatted text.
-Return clean, differs, formatted, unsaved, or stale."
-  (require 'apheleia)
-  (let ((emacs-lisp-mode-hook nil)
-        (prog-mode-hook nil))
-    (with-temp-buffer
-      (setq default-directory (file-name-directory file))
-      (insert-file-contents file)
-      (emacs-lisp-mode)
-      (let ((original (buffer-string)))
-        (let ((buffer-file-name file)
-              (create-lockfiles nil))
-          (+agent-lisp--apheleia-format-buffer))
-        (cond
-         ((equal original (buffer-string)) 'clean)
-         ((not apply-format) 'differs)
-         (t (+agent-lisp--write-lint-buffer file original)))))))
+(defun +agent-lisp-format-file (file)
+  "Format FILE on disk with Org helpers or the configured Apheleia formatter.
+Return formatted, clean, skipped, unsaved, or stale."
+  (setq file (expand-file-name file))
+  (with-temp-buffer
+    (setq default-directory (file-name-directory file))
+    (insert-file-contents file)
+    (let ((original (buffer-string)))
+      (cond
+       ((save-excursion (search-forward "\0" nil t)) 'skipped)
+       ((not (+agent-lisp--format-buffer file)) 'skipped)
+       ((equal original (buffer-string)) 'clean)
+       (t (+agent-lisp--write-lint-buffer file original))))))
+
+(defun +agent-lisp--format-buffer (file)
+  "Format the scratch buffer as FILE, returning nil if unsupported."
+  ;; Release the temporary file association before checking visiting buffers.
+  (let ((buffer-file-name file)
+        (enable-local-variables nil)
+        (enable-local-eval nil)
+        (create-lockfiles nil))
+    (delay-mode-hooks (set-auto-mode))
+    (if (derived-mode-p 'org-mode)
+        (progn (require 'org-extras) (+format-org) t)
+      (require 'apheleia)
+      (when-let* ((formatters (apheleia--get-formatters)))
+        (+agent-lisp--apheleia-format-buffer formatters)
+        t))))
 
 ;;;###autoload
 (defun +agent-lisp--write-lint-buffer (file original)
@@ -472,13 +482,21 @@ Return clean, differs, formatted, unsaved, or stale."
       'formatted))))
 
 ;;;###autoload
-(defun +agent-lisp--apheleia-format-buffer ()
-  "Apply the configured Apheleia formatter to the current scratch buffer."
-  (let ((formatters (apheleia--get-formatters))
+(defun +agent-lisp--apheleia-format-buffer (formatters)
+  "Apply Apheleia FORMATTERS to the current scratch buffer."
+  (let ((exec-path (mapcar #'expand-file-name (delq nil (copy-sequence exec-path))))
+        (process-environment (copy-sequence process-environment))
         (deadline (+ (float-time) 10))
         done failure)
-    (unless formatters
-      (user-error "Configure an Emacs Lisp formatter in apheleia-mode-alist"))
+    ;; The graphical Emacs session may predate a global npm install.
+    (when (and (seq-some (lambda (f) (string-prefix-p "prettier" (symbol-name f))) formatters)
+               (not (executable-find "prettier"))
+               (executable-find "mise"))
+      (let* ((default-directory "~/")
+             (prettier (car (ignore-errors (process-lines "mise" "which" "prettier")))))
+        (when prettier
+          (push (file-name-directory prettier) exec-path))))
+    (setenv "PATH" (mapconcat #'identity exec-path path-separator))
     (apheleia-format-buffer
      formatters nil :callback (lambda (&rest args)
                                 (setq failure (plist-get args :error)
