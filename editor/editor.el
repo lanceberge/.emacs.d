@@ -27,6 +27,8 @@
      (consult-jj-ediff . t)
      (consult-jj-gh-pr-create . t)
      (+ghostel-new . t)
+     (find-file . t)
+     (+vertico-exit . t)
      (t . nil)))
   :init
   (defvar-keymap +embark-priority-map

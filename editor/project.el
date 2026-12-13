@@ -40,4 +40,6 @@
   (advice-add 'project-compile :override #'+project-compile))
 
 (use-package project-extras
+  :after project
+  :demand t
   :ensure (:type file :main "~/.emacs.d/lisp/project-extras.el" :files ("project-extras.el")))

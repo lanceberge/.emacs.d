@@ -5,36 +5,23 @@
   :ensure `(,@(when IS-WORK
                 '(:host github
                         :repo "lanceberge/consult-jj"
-                        :files (:defaults "extensions/*.el"))))
+                        :files (:defaults "extensions/*.el" "integrations/*.el"))))
   :demand t
   :preface
   (unless IS-WORK
-    (add-to-list 'load-path "~/code/consult-jj/")
-    (add-to-list 'load-path "~/code/consult-jj/extensions/")
-    (dolist (feature '(consult-jj-gh-pr
-                       consult-jj
-                       consult-jj-jj
-                       consult-jj-diff
-                       consult-jj-bookmark
-                       consult-jj-hunk
-                       consult-jj-marginalia
-                       consult-jj-capfs
-                       consult-jj-log
-                       consult-jj-embark
-                       consult-jj-rebase
-                       consult-jj-git
-                       consult-jj-ediff
-                       consult-jj-diff
-                       consult-jj-diff-display
-                       consult-jj-git-remote
-                       consult-jj-diff-hl
-                       consult-jj-tag
-                       consult-jj-workspace
-                       consult-jj-commit
-                       consult-jj-conflict
-                       consult-jj-op-log))
-      (when (featurep feature)
-        (unload-feature feature t))))
+    (let* ((root (expand-file-name "~/code/consult-jj/"))
+           (dirs (list root
+                       (expand-file-name "extensions/" root)
+                       (expand-file-name "integrations/" root))))
+      (dolist (dir dirs)
+        (add-to-list 'load-path dir))
+      ;; Use the loaded files so we also unload modules removed since the last reload.
+      (dolist (feature (copy-sequence features))
+        (when-let* (((or (eq feature 'consult-jj)
+                         (string-prefix-p "consult-jj-" (symbol-name feature))))
+                    (file (symbol-file feature 'provide))
+                    ((member (file-name-directory file) dirs)))
+          (unload-feature feature t)))))
   :custom
   (consult-jj-commit-abandon-confirm nil)
   (consult-jj-commit-squash-description-style 'use-destination-description)
@@ -95,8 +82,8 @@
   (consult-jj-embark-mode 1)
   (require 'consult-jj-diff-hl)
   (consult-jj-diff-hl-mode 1)
-  (require 'consult-jj-marginalia)
-  (consult-jj-marginalia-mode 1)
+  ;; (require 'consult-jj-marginalia)
+  ;; (consult-jj-marginalia-mode 1)
   (when (require 'consult-jj-capfs nil t)
     (consult-jj-capfs-mode 1))
   (require 'consult-jj-gh-pr)

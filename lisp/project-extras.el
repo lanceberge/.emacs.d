@@ -1,5 +1,7 @@
 ;;; project-extras.el --- Project navigation helpers -*- lexical-binding: t -*-
 (require 'project)
+;; Register JJ's method first so ours wraps it.  JJ skips the next method.
+(require 'project-jj nil t)
 
 ;;;###autoload
 (defun +project-call-project-command (&optional dir)
@@ -126,21 +128,25 @@ If FILE-PATTERN is provided (e.g. \"*.ex\"), only match files with that pattern.
    str
    t))
 
-(cl-defmethod project-files :around ((project (head vc)) &optional dirs)
-  "Make `PROJECT-FIND-FILES' include files in the root-level
- .user-local dir which I keep gitignored."
+;; Keep this method distinct from the one in project-jj's autoloads.
+(cl-defmethod project-files :extra "user-local" :around
+  ((project (head vc)) &optional dirs)
+  "Include ignored .user-local files alongside the VC backend's files."
   (let ((files (cl-call-next-method)))
     (dolist (dir (or dirs (list (project-root project))) files)
       (setq files (+project-add-user-local-files dir files)))))
 
 ;;;###autoload
 (defun +project-add-user-local-files (dir files)
-  "Return FILES plus files inder DIR/.user-local."
+  "Append files under DIR/.user-local using the same path format as FILES."
   (let* ((dir (file-name-as-directory (expand-file-name dir)))
          (local (concat dir ".user-local"))
+         (relative (if files
+                       (not (file-name-absolute-p (car files)))
+                     project-files-relative-names))
          (extra (and (file-directory-p local)
                      (directory-files-recursively local "" nil))))
-    (append files (if project-files-relative-names
+    (append files (if relative
                       (mapcar (lambda (f) (file-relative-name f dir)) extra)
                     extra))))
 
