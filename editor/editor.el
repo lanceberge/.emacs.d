@@ -25,6 +25,7 @@
      (tabspaces-switch-buffer-and-tab . t)
      (consult-jj-ediff-file . t)
      (consult-jj-ediff . t)
+     (consult-jj-gh-pr-create . t)
      (+ghostel-new . t)
      (t . nil)))
   :init

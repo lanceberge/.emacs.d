@@ -16,16 +16,15 @@
         ("mm" . #'mc/mark-all-dwim)
         ("m SPC" . #'mc/mark-pop))
   (:map mc/keymap
+        ("C-g" . #'+mc/keyboard-quit)
         ("g" . #'+mc/keyboard-quit)
         ("<return>" . nil))
   :config
   (defun +mc/keyboard-quit ()
     (interactive)
-    (if +normal-mode
-        (progn
-          (mc/keyboard-quit)
-          (lasgun-clear-lasgun-mark-ring))
-      (call-interactively #'self-insert-command))))
+    (mc/keyboard-quit)
+    (lasgun-clear-lasgun-mark-ring)
+    (+normal-mode)))
 
 (use-package selected-mc
   :ensure nil
@@ -47,8 +46,12 @@
 
 (use-package vr/multiple-cursors
   :ensure nil
+  :after multiple-cursors
+  :demand t
   :no-require t
   :bind
+  (:map +modal-selected-region-active-normal-mode-map
+        ("C" . #'vr/mc-mark))
   (:map +leader-map
         ("mr" . #'vr/mc-mark)))
 
@@ -107,6 +110,6 @@
         ("m;" . #'+lasgun-mark-char-2-cursor)
         ("me" . #'lasgun-make-multiple-cursors))
   (:map mc/keymap
-        ("A" . #'lasgun-embark-act-all)
-        ("'" . #'+lasgun-mark-subword-1-cursor)
-        (";" . #'+lasgun-mark-char-2-cursor)))
+        ("M-a" . #'lasgun-embark-act-all)
+        ("C-'" . #'+lasgun-mark-subword-1-cursor)
+        ("C-;" . #'+lasgun-mark-char-2-cursor)))

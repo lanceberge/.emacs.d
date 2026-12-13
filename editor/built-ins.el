@@ -441,3 +441,9 @@
         ("np" . #'proced))
   (:map +modal-proced-motion-mode-map
         ("x" . #'proced-send-signal)))
+
+(use-package ielm
+  :ensure nil
+  :bind
+  (:map +leader-map
+        ("ni" . #'ielm)))
