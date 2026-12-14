@@ -14,6 +14,8 @@
   :bind
   (:map +leader-map
         ("mm" . #'mc/mark-all-dwim)
+        ("mh" . #'mc-hide-unmatched-lines-mode)
+        ("m3" . #'mc/insert-numbers)
         ("m SPC" . #'mc/mark-pop))
   (:map mc/keymap
         ("C-g" . #'+mc/keyboard-quit)
@@ -37,10 +39,8 @@
 
         ("]" . #'mc/mark-next-like-this)
         ("[" . #'mc/mark-previous-like-this)
-
-        ;; ("," . #'mc/skip-to-previous-like-this)
-        ;; ("." . #'mc/skip-to-next-like-this)
-
+        ("{" . #'mc/skip-to-previous-like-this)
+        ("}" . #'mc/skip-to-next-like-this)
         ("(" . #'mc/unmark-previous-like-this)
         (")" . #'mc/unmark-next-like-this)))
 

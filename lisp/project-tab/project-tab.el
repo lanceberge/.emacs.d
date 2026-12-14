@@ -158,7 +158,8 @@ With no current project, fall back to `tab-bar-switch-to-recent-tab'."
 ;;;###autoload
 (defun +project-tab-switch-to-project (dir &optional create)
   "Switch to the most recently used tab for project DIR.
-When CREATE is non-nil, create a new tab if no existing project tab is found."
+When CREATE is non-nil and no project tab exists, open the project
+root in a new tab."
   (let ((root (+project-tab--project-root dir)))
     (unless (equal root (+project-tab--current-project-root))
       (if-let* ((tab (seq-find (lambda (tab)
@@ -166,7 +167,8 @@ When CREATE is non-nil, create a new tab if no existing project tab is found."
                                (tab-bar--tabs-recent))))
           (tab-bar-select-tab (1+ (tab-bar--tab-index tab)))
         (when create
-          (tab-bar-new-tab)
+          (let ((tab-bar-new-tab-choice root))
+            (tab-bar-new-tab))
           (+project-tab--pin-current-project root))))))
 
 ;;;###autoload

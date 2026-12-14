@@ -92,9 +92,7 @@
         (".f" . #'+consult-project-file-here)
         ("k" . #'+consult-find-key-binding)
         ("p" . #'+consult-find-package)
-        ("K" . #'+consult-find-bound-function))
-  (:map goto-map
-        ("t" . #'+consult-ghostel-project)))
+        ("K" . #'+consult-find-bound-function)))
 
 (use-package consult-eglot
   :bind

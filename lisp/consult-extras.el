@@ -108,11 +108,6 @@ SOURCES defaults to `consult-buffer-sources'."
       (consult--buffer-action (car selected)))))
 
 ;;;###autoload
-(defun +consult-ghostel-project ()
-  (interactive)
-  (+consult-buffer-with-initial "ghostel: "))
-
-;;;###autoload
 (defun +consult-project-file-here ()
   "Find a project file under `default-directory'."
   (interactive)

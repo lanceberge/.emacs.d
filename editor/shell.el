@@ -98,7 +98,11 @@
                  :files ("consult-ghostel.el"))
   :unless IS-WORK2
   :after (ghostel consult)
-  :demand t)
+  :bind
+  (:map goto-map
+        ("t" . #'consult-ghostel-project))
+  (:map ghostel-mode-map
+        ("M-r" . #'consult-ghostel-history)))
 
 (use-package ghostel-repeat
   :ensure nil
@@ -122,13 +126,11 @@
   :bind
   (:map ghostel-line-mode-map
         ("<tab>" . #'+ghostel-semi-char-tab)
-        ("M-r" . #'consult-ghostel-history)
         ([remap +modal-end-of-buffer-insert] . #'+ghostel-reset-point)
         ("C-c C-j" . #'+modal-ghostel-semi-char-mode-insert))
   (:map ghostel-semi-char-mode-map
         ("RET" . #'+ghostel-semi-char-return)
-        ("<return>" . #'+ghostel-semi-char-return)
-        ("M-r" . #'consult-ghostel-history))
+        ("<return>" . #'+ghostel-semi-char-return))
   (:map ghostel-mode-map
         ("M-RET" . #'+ghostel-compile))
   (:map +leader-map
