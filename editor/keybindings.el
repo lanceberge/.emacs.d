@@ -69,8 +69,8 @@
         ("S-<return>" . #'insert-newline-above-dwim)
         ("C-g" . #'+keyboard-quit)
 
-        ("M-{" . #'+backward-global-mark)
-        ("M-}" . #'+forward-global-mark)
+        ;; ("M-{" . #'+backward-global-mark)
+        ;; ("M-}" . #'+forward-global-mark)
 
         ;; Enter insert mode with default emacs keys
         ("C-a" . #'+modal-beginning-of-visual-line-insert)

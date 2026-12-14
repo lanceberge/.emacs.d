@@ -28,6 +28,16 @@
   (add-hook 'project-find-functions #'+project-try-subproject)
   (bind-key "s" search-map project-prefix-map))
 
+(use-package project-mark
+  :ensure (:type file :main "~/.emacs.d/lisp/project-mark.el" :files ("project-mark.el"))
+  :demand t
+  :bind
+  (:map +normal-mode-map
+        ("M-{" . #'+project-mark-pop)
+        ("M-}" . #'+project-mark-unpop))
+  :config
+  (+project-mark-mode 1))
+
 ;; save project-local compile histories
 (use-package project-compile
   :ensure (:type file :main "~/.emacs.d/lisp/project-compile.el" :files ("project-compile.el"))
