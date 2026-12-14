@@ -218,66 +218,6 @@ Line and column numbers are 1-indexed.  End positions are exclusive."
       (+agent-lisp--truncate-lines text))))
 
 ;;;###autoload
-(defun +agent-lisp-trace (locations)
-  "Walk through LOCATIONS by jumping Emacs to each file and line.
-
-LOCATIONS is a list of plist or alist entries.  Each entry accepts
-`:file', `:line', optional `:mark', and `:description'.  `:line'
-and `:mark' are 1-indexed line numbers; when `:mark' is present,
-the region starts at `:line' and ends after `:mark'."
-  (interactive "xTrace locations: ")
-  (unless (listp locations)
-    (user-error "Trace locations must be a list"))
-  (let ((total (length locations))
-        (index 1)
-        (continue t))
-    (while (and locations continue)
-      (setq continue (+agent-lisp-trace--visit (car locations) index total)
-            locations (cdr locations)
-            index (1+ index)))))
-
-;;;###autoload
-(defun +agent-lisp-trace--entry-value (entry key)
-  "Return ENTRY value for KEY from plist or alist trace entries."
-  (if (listp entry)
-      (if (keywordp (car entry))
-          (plist-get entry key)
-        (alist-get key entry))
-    nil))
-
-;;;###autoload
-(defun +agent-lisp-trace--line-position (line)
-  "Return point at 1-indexed LINE in the current buffer."
-  (goto-char (point-min))
-  (forward-line (max 0 (1- line)))
-  (point))
-
-;;;###autoload
-(defun +agent-lisp-trace--visit (entry index total)
-  "Visit trace ENTRY and return non-nil when the trace should continue."
-  (let* ((file (+agent-lisp-trace--entry-value entry :file))
-         (line (or (+agent-lisp-trace--entry-value entry :line) 1))
-         (mark-line (+agent-lisp-trace--entry-value entry :mark))
-         (description (or (+agent-lisp-trace--entry-value entry :description) "Trace location"))
-         (expanded-file (and file (expand-file-name file))))
-    (unless (and expanded-file (file-readable-p expanded-file))
-      (user-error "Trace file is not readable: %s" file))
-    (find-file expanded-file)
-    (deactivate-mark)
-    (let ((start (+agent-lisp-trace--line-position line)))
-      (goto-char start)
-      (when mark-line
-        (push-mark (+agent-lisp-trace--line-position (1+ mark-line)) t t)
-        (goto-char start)
-        (activate-mark))
-      (recenter))
-    (if (= index total)
-        (progn
-          (message "[%d/%d] %s" index total description)
-          nil)
-      (y-or-n-p (format "[%d/%d] %s  Next? " index total description)))))
-
-;;;###autoload
 (defun +agent-lisp-expand-fisher-stock-template (file-name)
   "Expand the Fisher stock analysis snippet in Org FILE-NAME and save it."
   (let ((file (expand-file-name file-name)))
