@@ -5,7 +5,7 @@
 (require 'modal)
 (require 'consult)
 (require 'key-chord)
-(require 'project)
+(require 'ghostel-project)
 
 (defvar-local +ghostel-completion-handoff-p nil
   "Non-nil while Bash owns input for completion in semi-char mode.")
@@ -65,7 +65,7 @@ and up to two words from PROMPT."
                           (file-name-nondirectory
                            (directory-file-name default-directory))))
          (command-label (string-join (seq-take (split-string prompt) 2) " "))
-         (base (format "ghostel-compile %s %s" project-label command-label))
+         (base (format "compilation: ghostel-compile %s %s" project-label command-label))
          (name (format "*%s*" base))
          (number 2))
     (while (get-buffer name)
@@ -239,5 +239,11 @@ line mode drops into semi-char mode when the shell is busy."
 (defun +ghostel-new ()
   (interactive)
   (ghostel '(4)))
+
+;;;###autoload
+(defun +ghostel-new-split ()
+  (interactive)
+  (other-window-prefix)
+  (+ghostel-new))
 
 (provide 'ghostel-extras)

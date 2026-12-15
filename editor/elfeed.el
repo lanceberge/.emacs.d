@@ -86,6 +86,8 @@
      ("https://www.pentlandedge.com/feed/" :user/priority 2 defense technology radar tech-blog)
      ("https://hforsten.com/feeds/all.atom.xml" :user/priority 2 defense engineering tech-blog)
      ("https://spacenews.com/feed/" :user/priority 2 space)
+     ("https://www.nasa.govfeed/" :user/priority 2 space)
+
      ("https://www.navalnews.com/feed/" :user/priority 2 defense maritime)
      ("https://breakingdefense.com/feed/" :user/priority 1 defense technology)
      ("https://www.twz.com/feed" :user/priority 2 defense technology)

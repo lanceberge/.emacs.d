@@ -92,6 +92,12 @@ TYPES is the bookmark narrowing configuration."
                    type))))
 
 ;;;###autoload
+(defun +consult-compilation-buffer ()
+  "Switch buffers with Consult, initially searching for compilation buffers."
+  (interactive)
+  (+consult-buffer-with-initial "*compilation" '(consult-source-buffer)))
+
+;;;###autoload
 (defun +consult-buffer-with-initial (initial &optional sources)
   "Like `consult-buffer', but start with INITIAL as the search query.
 SOURCES defaults to `consult-buffer-sources'."

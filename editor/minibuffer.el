@@ -76,6 +76,8 @@
   :custom
   (consult-preview-excluded-buffers #'+consult-preview-tramp-excluded-p)
   :bind
+  (:map goto-map
+        ("bc" . #'+consult-compilation-buffer))
   (:map +normal-mode-map
         ("M-q" . #'+consult-kmacro))
   (:map +insert-mode-map
@@ -276,7 +278,7 @@
   (let ((encoded-token
          (with-temp-buffer
            (insert-file-contents-literally
-            (expand-file-name "~/secrets/gh_token"))
+            (expand-file-name "~/priv/gh_token"))
            (string-trim (buffer-string)))))
     (setenv "GH_TOKEN"
             (string-trim

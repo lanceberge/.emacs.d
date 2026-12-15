@@ -27,6 +27,7 @@
   :hook (prog-mode . hes-mode))
 
 (use-package transient
+  :demand t
   :bind
   (:map transient-base-map
         ("M-p" . #'transient-reset))

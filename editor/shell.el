@@ -87,10 +87,18 @@
   (ghostel-line-mode-bash-completion-prespawn t)
   (ghostel-notification-function nil)
   (ghostel-query-before-killing nil)
+  :init
+  (+modal-create-insert-function ghostel-line-mode-history-previous)
+  (+modal-create-insert-function ghostel-line-mode-history-next)
+  (+modal-create-insert-function ghostel-line-mode-interrupt)
   :bind
   (:map project-prefix-map
         ("t" . #'+ghostel-project)
-        ("T" . #'ghostel-project-list-buffers)))
+        ("T" . #'ghostel-project-list-buffers))
+  (:map ghostel-line-mode-map
+        ("M-p" . #'+modal-ghostel-line-mode-history-previous-insert)
+        ("M-n" . #'+modal-ghostel-line-mode-history-next-insert)
+        ("C-c C-c" . #'+modal-ghostel-line-mode-interrupt-insert)))
 
 (use-package consult-ghostel
   :ensure (:type file
@@ -113,7 +121,7 @@
   (:repeat-map +ghostel-repeat-map
                ("<tab>" . #'+ghostel-line-mode-normal)
                :exit
-               ("c" . #'ghostel-copy-mode))
+               ("'" . #'ghostel-copy-mode))
   :config
   (key-chord-define ghostel-semi-char-mode-map "jk" #'+ghostel-line-mode-normal))
 
@@ -132,6 +140,7 @@
         ("RET" . #'+ghostel-semi-char-return)
         ("<return>" . #'+ghostel-semi-char-return))
   (:map ghostel-mode-map
+        ("C-c n" . #'+ghostel-new-split)
         ("M-RET" . #'+ghostel-compile))
   (:map +leader-map
         ("nt" . #'+ghostel-project))
