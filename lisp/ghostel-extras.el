@@ -5,7 +5,7 @@
 (require 'modal)
 (require 'consult)
 (require 'key-chord)
-(require 'project)
+(require 'ghostel-project)
 
 (defvar-local +ghostel-completion-handoff-p nil
   "Non-nil while Bash owns input for completion in semi-char mode.")
@@ -239,5 +239,11 @@ line mode drops into semi-char mode when the shell is busy."
 (defun +ghostel-new ()
   (interactive)
   (ghostel '(4)))
+
+;;;###autoload
+(defun +ghostel-new-split ()
+  (interactive)
+  (other-window-prefix)
+  (+ghostel-new))
 
 (provide 'ghostel-extras)

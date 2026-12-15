@@ -26,6 +26,7 @@
   (consult-jj-commit-abandon-confirm nil)
   (consult-jj-commit-squash-description-style 'use-destination-description)
   (consult-jj-git-clone-dir "~/code")
+  (consult-jj-file-untrack-ignore 'always)
   :bind
   (:map +normal-mode-map
         ("jl" . #'consult-jj-log)

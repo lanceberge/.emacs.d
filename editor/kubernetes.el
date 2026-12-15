@@ -5,9 +5,8 @@
   :init
   (+kubed-setup-contexts)
   (+modal-define-intersection-mode kubernetes-mode +motion-mode)
-  :custom
+  (add-hook 'kubernetes-redraw-hook #'+kubernetes-apply-section-visibility 90)  :custom
   (kubernetes-default-overview-view 'pods)
-  (add-hook 'kubernetes-redraw-hook #'+kubenetes-apply-section-visibility 90)
   :bind
   (:map +leader-map
         ("k" . nil)
@@ -22,9 +21,7 @@
         ("K" . #'+kubernetes-port-forward-kill)
         ("X" . #'kubernetes-contexts-use-context))
   (:map +modal-kubernetes-motion-mode-map
-        ("x" . #'kubernetes-execute-marks))
-  :config
-  (add-hook 'kubernetes-redraw-hook #'+kubernetes-apply-section-visibility 90))
+        ("x" . #'kubernetes-execute-marks)))
 
 ;; Port-forward stuff is from: https://github.com/kubernetes-el/kubernetes-el/commit/01305e7
 

@@ -113,7 +113,7 @@
   (:repeat-map +ghostel-repeat-map
                ("<tab>" . #'+ghostel-line-mode-normal)
                :exit
-               ("c" . #'ghostel-copy-mode))
+               ("'" . #'ghostel-copy-mode))
   :config
   (key-chord-define ghostel-semi-char-mode-map "jk" #'+ghostel-line-mode-normal))
 
@@ -132,6 +132,7 @@
         ("RET" . #'+ghostel-semi-char-return)
         ("<return>" . #'+ghostel-semi-char-return))
   (:map ghostel-mode-map
+        ("C-c n" . #'+ghostel-new-split)
         ("M-RET" . #'+ghostel-compile))
   (:map +leader-map
         ("nt" . #'+ghostel-project))
