@@ -64,14 +64,14 @@
         ("jch" . #'consult-jj-conflicted-hunks))
   (:map goto-map
         ("r" . consult-jj-show-file-in-revision))
-  (:map consult-jj-commit-map
+  (:map consult-jj-embark-commit-map
         ("a" . #'consult-jj-commit-squash)
         ("m" . #'consult-jj-commit-describe)
         ("A" . #'consult-jj-commit-abandon))
-  (:map consult-jj-modified-hunk-map
+  (:map consult-jj-embark-modified-hunk-map
         ("a" . #'consult-jj-squash)
         ("c" . #'consult-jj-split))
-  (:map consult-jj-modified-file-map
+  (:map consult-jj-embark-modified-file-map
         ("c" . #'consult-jj-split)
         ("a" . #'consult-jj-squash))
   (:map project-prefix-map
@@ -94,8 +94,8 @@
   :ensure nil
   :after consult-jj
   :custom
-  (consult-jj-gh-pr-title-function #'consult-jj-gh-title-function-use-commit-message)
-  (consult-jj-pr-create-destination-branch-function #'consult-jj-pr-create-destination-branch-use-trunk)
+  (consult-jj-gh-pr-title-function #'consult-jj-gh-pr-title-function-use-commit-message)
+  (consult-jj-gh-pr-create-destination-branch-function #'consult-jj-gh-pr-create-destination-branch-use-trunk)
   :bind
   (:map +leader-map
         ("gpc" . #'consult-jj-gh-pr-create)
