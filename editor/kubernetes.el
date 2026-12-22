@@ -3,7 +3,7 @@
 
 (use-package kubernetes
   :init
-  (+kubed-setup-contexts)
+  (+kubernetes-setup-contexts)
   (+modal-define-intersection-mode kubernetes-mode +motion-mode)
   (add-hook 'kubernetes-redraw-hook #'+kubernetes-apply-section-visibility 90)  :custom
   (kubernetes-default-overview-view 'pods)
@@ -14,7 +14,7 @@
   (:map +kubernetes-prefix-map
         ("x" . #'kubernetes-contexts-use-context)
         ("n" . #'kubernetes-set-namespace)
-        ("p" . #'kubernetes-overview))
+        ("p" . #'+kubernetes-overview))
   (:map kubernetes-overview-mode-map
         ("N" . #'kubernetes-set-namespace)
         ("F" . #'+kubernetes-port-forward-start)
@@ -23,6 +23,11 @@
   (:map +modal-kubernetes-motion-mode-map
         ("x" . #'kubernetes-execute-marks)))
 
+;;;###autoload
+(defun +kubernetes-overview ()
+  (interactive)
+  (+kubernetes-setup-contexts)
+  (call-interactively #'kubernetes-overview))
 ;; Port-forward stuff is from: https://github.com/kubernetes-el/kubernetes-el/commit/01305e7
 
 ;;;###autoload
@@ -111,7 +116,7 @@ Interactively, use the resource at point or prompt for one."
 (use-package kubed
   :disabled t
   :init
-  (+kubed-setup-contexts)
+  (+kubernetes-setup-contexts)
   (+modal-define-intersection-mode kubed-pods-mode +motion-mode)
   :bind
   (:map +leader-map
@@ -125,7 +130,7 @@ Interactively, use the resource at point or prompt for one."
         ("x" . #'kubed-list-delete-marked)))
 
 ;;;###autoload
-(defun +kubed-setup-contexts ()
+(defun +kubernetes-setup-contexts ()
   (let ((kube-dir (expand-file-name "~/.kube")))
     (when (file-directory-p kube-dir)
       (let ((configs (seq-filter
@@ -139,5 +144,5 @@ Interactively, use the resource at point or prompt for one."
 ;;;###autoload
 (defun +kubed-use-context ()
   (interactive)
-  (+kubed-setup-contexts)
-  (call-interactiely #'kubed-use-context))
+  (+kubernetes-setup-contexts)
+  (call-interactively #'kubed-use-context))
