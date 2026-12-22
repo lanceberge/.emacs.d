@@ -1,9 +1,16 @@
 ;;; -*- lexical-binding: t -*-
+(defun +corfu-quit-in-normal-mode ()
+  ;; Checkdoc can run this hook in a temporary buffer while typing is idle.
+  ;; Since completion-in-region-mode is global, only its owning buffer should quit it.
+  (let ((end (cadr completion-in-region--data)))
+    (when (and +normal-mode (markerp end) (eq (marker-buffer end) (current-buffer)))
+      (corfu-quit))))
+
 (use-package corfu
   :defer 0.7
   :hook
   ((prog-mode text-mode agent-shell-mode eshell-mode) . corfu-mode)
-  (+normal-mode . corfu-quit)
+  (+normal-mode . +corfu-quit-in-normal-mode)
   (corfu-mode . corfu-indexed-mode)
   (corfu-mode . corfu-history-mode)
   :custom

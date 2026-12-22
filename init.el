@@ -12,6 +12,7 @@
       message-log-max 5000 ; longer number of max messages
       ring-bell-function 'ignore
       mac-command-modifier 'meta
+      x-super-keysym 'meta
 
       ;; startup.el settings
       inhibit-startup-screen t

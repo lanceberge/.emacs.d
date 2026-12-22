@@ -26,6 +26,7 @@
      (consult-jj-ediff-file . t)
      (consult-jj-ediff . t)
      (consult-jj-gh-pr-create . t)
+     (consult-jj-git-push . t)
      (+ghostel-new . t)
      (find-file . t)
      (+vertico-exit . t)
@@ -198,7 +199,13 @@
   :hook ((prog-mode text-mode) . jinx-mode)
   :bind
   (:map jinx-mode-map
-        ("M-=" . #'jinx-correct)))
+        ("M-=" . #'jinx-correct))
+  (:map jinx-correct-map
+        ("M-n" . nil)
+        ("M-p" . nil))
+  (:map jinx-overlay-map
+        ("M-n" . nil)
+        ("M-p" . nil)))
 
 (use-package toggle-case
   :ensure (:type file :main "~/.emacs.d/lisp/toggle-case.el" :files ("toggle-case.el"))

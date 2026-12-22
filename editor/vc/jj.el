@@ -30,11 +30,12 @@
   :bind
   (:map +normal-mode-map
         ("jl" . #'consult-jj-log)
-        ("jt" . #'consult-jj-timemachine)
+        ("jtt" . #'consult-jj-timemachine)
         ("jo" . #'consult-jj-op-log)
         ("je" . #'consult-jj-evolog)
         ("jf" . #'consult-jj-modified-files)
         ("jh" . #'consult-jj-modified-hunks)
+        ("jtl" . #'consult-jj-tag)
         ("jrl" . #'consult-jj-revision)
         ("jbl" . #'consult-jj-bookmark)
         ("jrr" . #'consult-jj-revset)

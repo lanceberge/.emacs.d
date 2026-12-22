@@ -14,6 +14,7 @@
   (:map minibuffer-inactive-mode-map
         ([remap save-buffer] . #'kill-current-buffer))
   (:map minibuffer-mode-map
+        ("C-j" . #'newline)
         ([remap minibuffer-keyboard-quit] . #'abort-minibuffers)
         ([remap +keyboard-quit-normal] . #'abort-minibuffers)
         ("C-g" . #'abort-minibuffers))
@@ -118,7 +119,8 @@
         ("C-k" . #'kill-line))
   (:map vertico-map
         ("C-;" . #'vertico-quick-exit)
-        ("M-RET" . #'vertico-quick-embark)
+        ("M-RET" . nil)
+        ("C-RET" . #'vertico-quick-embark)
         ("S-<return>" . #'vertico-quick-exit)
         ("M-h" . #'vertico-directory-up)
         ("M-P" . #'+consult-toggle-preview)

@@ -110,7 +110,20 @@
   (:map goto-map
         ("t" . #'consult-ghostel-project))
   (:map ghostel-mode-map
-        ("M-r" . #'consult-ghostel-history)))
+        ("M-r" . #'consult-ghostel-history))
+  :config
+  (defun +ghostel-compile-history-candidate ()
+    "Run the selected Ghostel history entry in a compilation buffer."
+    (interactive)
+    (require 'vertico)
+    (require 'embark)
+    (unless (>= vertico--index 0)
+      (user-error "Select a shell history entry"))
+    (embark--quit-and-run #'+ghostel-compile
+                          (substring-no-properties (vertico--candidate))))
+
+  (consult-customize consult-ghostel-history
+                     :keymap (define-keymap "M-RET" #'+ghostel-compile-history-candidate)))
 
 (use-package ghostel-repeat
   :ensure nil
