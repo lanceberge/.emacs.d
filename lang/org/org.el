@@ -50,7 +50,6 @@
 
 (use-package org-extras
   :ensure (:type file :main "~/.emacs.d/lisp/org-extras.el" :files ("org-extras.el"))
-  :after org
   :init
   (+modal-define-intersection-mode org-mode +insert-mode)
   (+modal-define-intersection-mode org-mode +normal-mode)
@@ -65,7 +64,8 @@
   (:map org-mode-map
         ([remap apheleia-format-buffer] . #'+format-org)
         ([remap next-line] . #'+org-down)
-        ([remap previous-line] . #'+org-up))
+        ([remap previous-line] . #'+org-up)
+        ("C-c S" . #'org-sort))
   (:map +leader-map
         ("of" . #'+org-find-file)))
 

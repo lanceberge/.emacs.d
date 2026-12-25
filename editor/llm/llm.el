@@ -28,7 +28,10 @@
 (use-package agent-lisp
   :ensure (:type file :main "~/.emacs.d/lisp/agent-lisp.el" :files ("agent-lisp.el"))
   :commands
-  (+agent-lisp-apropos +agent-lisp-eval-buffer +agent-lisp-function-source))
+  (+agent-lisp-apropos +agent-lisp-eval-buffer +agent-lisp-function-source)
+  :bind
+  (:map +leader-map
+        ("ns" . #'+agent-lisp-create-skill)))
 
 (use-package trace
   :ensure (:type file :main "~/.emacs.d/lisp/trace.el" :files ("trace.el"))

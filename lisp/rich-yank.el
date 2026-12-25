@@ -10,6 +10,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'delsel)
 (require 'mailcap)
 (require 'org-rich-yank)
 (require 'seq)
@@ -31,9 +32,13 @@
 
 ;;;###autoload
 (defun +org-yank (&optional arg)
-  "Yank like `yank' with ARG, converting Ghostel LLM tables to Org."
+  "Yank with ARG, replacing any active region.
+Convert Ghostel LLM tables to Org."
   (interactive "*P")
-  (+rich-yank--tables 'org arg))
+  (atomic-change-group
+    (when (use-region-p)
+      (delete-selection-helper 'yank))
+    (+rich-yank--tables 'org arg)))
 
 ;;;###autoload
 (defun +markdown-yank (&optional arg)

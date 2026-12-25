@@ -5,11 +5,14 @@
 
 ;;;###autoload
 (defun +project-call-project-command (&optional dir)
-  "Read and run a project command for DIR or the current buffer's project."
+  "Run the command or menu in `project-switch-commands' for DIR.
+DIR defaults to the current buffer's project."
   (let* ((dir (or dir (project-root (project-current t))))
          (default-directory (file-name-as-directory dir))
          (project-current-directory-override dir)
-         (command (project--switch-project-command dir)))
+         (command (if (symbolp project-switch-commands)
+                      project-switch-commands
+                    (project--switch-project-command dir))))
     (when (memq command '(keyboard-quit keyboard-escape-quit))
       (keyboard-quit))
     (let ((this-command command))

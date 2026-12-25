@@ -123,9 +123,10 @@ When BLANK is non-nil, use the blank line preceding LINE if one exists."
 
 ;;;###autoload
 (defun +org-find-file ()
+  "Find a file in the Org project, opening its tab if needed."
   (interactive)
-  (+project-tab-switch-to-project +org-directory t)
-  (project-find-file))
+  (let ((project-switch-commands #'project-find-file))
+    (+project-tab-switch-project-command +org-directory)))
 
 ;;;###autoload
 (defun +org-agenda-save-all-org-buffers ()

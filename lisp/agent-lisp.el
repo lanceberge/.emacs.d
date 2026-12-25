@@ -15,6 +15,42 @@
 (defvar +agent-lisp-flymake-timeout 10
   "Seconds to wait for Flymake backends to report diagnostics.")
 
+(defcustom +agent-lisp-skill-dir "~/dotfiles"
+  "Directory in which to create skill directories."
+  :type 'directory
+  :group 'tools)
+
+;;;###autoload
+(defun +agent-lisp-create-skill (name description)
+  "Create a SKILL.md for NAME with DESCRIPTION and select its invocation setting."
+  (interactive "sSkill name: \nsDescription: ")
+  (setq name (string-replace " " "-" (string-trim name))
+        description (string-trim description))
+  (when (or (member name '("" "." "..")) (string-match-p "[/\n\r]" name))
+    (user-error "Enter a skill name that is a single directory name"))
+  (let ((file (file-name-concat (expand-file-name +agent-lisp-skill-dir) name "SKILL.md"))
+        (coding-system-for-write 'utf-8-unix))
+    (when (find-buffer-visiting file)
+      (user-error "A buffer is already visiting %s" file))
+    (make-directory (file-name-directory file) t)
+    (write-region (format "---\nname: %s\ndescription: %s\ndisable-model-invocation: true\n---\n"
+                          (+agent-lisp--yaml-string name)
+                          (+agent-lisp--yaml-string description))
+                  nil file nil 'silent nil 'excl)
+    (find-file file)
+    (goto-char (point-max))
+    (forward-line -2)
+    (push-mark (pos-bol 2) t t)))
+
+;;;###autoload
+(defun +agent-lisp--yaml-string (value)
+  "Render VALUE as a YAML string, quoting it when needed."
+  (let ((case-fold-search t))
+    (if (and (string-match-p "\\`[a-zA-Z][[:alnum:] ._-]*\\'" value)
+             (not (member (downcase value) '("null" "true" "false" "yes" "no" "on" "off" "y" "n"))))
+        value
+      (json-encode-string value))))
+
 ;;;###autoload
 (defun +agent-lisp-eval-buffer (file-name)
   "Evaluate the Emacs Lisp buffer visiting FILE-NAME."

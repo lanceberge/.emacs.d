@@ -235,10 +235,7 @@
                  (inhibit-same-window . t)))
   :hook
   (compilation-filter . ansi-color-compilation-filter)
-  (next-error . +compilation-recenter-source)
-  :bind
-  (:map compilation-mode-map
-        ("R" . #'recompile)))
+  (next-error . +compilation-recenter-source))
 
 ;;;###autoload
 (defun +compilation-source-buffer-p (buffer-or-name _action)

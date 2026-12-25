@@ -1,5 +1,5 @@
 ;;; -*- lexical-binding: t -*-
-(defvar +vertico-posframe-enabled t)
+(defvar +vertico-posframe-enabled nil)
 
 (use-package minibuffer
   :ensure nil

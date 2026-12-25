@@ -100,7 +100,7 @@ create a buffer in the lowest free slot.  Without a prefix, use slot 1."
           (+ghostel-llm-mode 1)
           (+ghostel-llm--register-buffer root slot buffer)
           (ghostel-send-string
-           (format "GHOSTEL_LLM_BUFFER_NAME=%s %s\n"
+           (format "source ~/priv/grafana-mcp.sh && GHOSTEL_LLM_BUFFER_NAME=%s %s\n"
                    (shell-quote-argument (alist-get 'name ghostel-identity))
                    +ghostel-llm-command))
           (setq-local +ghostel-command-running t))))
