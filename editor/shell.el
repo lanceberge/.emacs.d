@@ -153,11 +153,13 @@
         ("RET" . #'+ghostel-semi-char-return)
         ("<return>" . #'+ghostel-semi-char-return))
   (:map ghostel-mode-map
+        ([remap other-window] . #'+modal-other-window-normal)
         ("C-c n" . #'+ghostel-new-split)
         ("M-RET" . #'+ghostel-compile))
   (:map +leader-map
         ("nt" . #'+ghostel-project))
   :config
+  (add-hook 'ghostel-inhibit-anchor-functions #'+ghostel-keep-normal-mode-point)
   (add-hook 'ghostel-mode-hook
             (lambda ()
               (add-hook '+insert-mode-hook '+ghostel-goto-last-line nil t)

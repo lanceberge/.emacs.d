@@ -26,7 +26,31 @@
                   er/mark-outside-quotes
                   er/mark-inside-pairs
                   er/mark-outside-pairs
-                  er/mark-ts-node)))
+                  er/mark-ts-node))
+
+  (defun +ghostel-setup-expand-region ()
+    "Expand through terminal words, delimiters and the current line."
+    (setq-local er/try-expand-list
+                '(er/mark-word er/mark-inside-quotes er/mark-outside-quotes
+                  er/mark-inside-pairs er/mark-outside-pairs +ghostel-mark-line))
+    (let ((table (make-syntax-table (syntax-table))))
+      (dolist (char (string-to-list "()[]{}\"\\"))
+        (set-char-table-range table char (aref (standard-syntax-table) char)))
+      (modify-syntax-entry ?' "\"" table)
+      (setq-local er/save-mode-excursion
+                  (lambda (expand)
+                    (save-restriction
+                      (narrow-to-region (pos-bol) (pos-eol))
+                      (let ((syntax-ppss-wide nil)
+                            (syntax-ppss-narrow nil)
+                            (syntax-ppss-narrow-start nil))
+                        (with-syntax-table table (funcall expand))))))))
+
+  (defun +ghostel-mark-line ()
+    (set-mark (pos-eol))
+    (goto-char (pos-bol)))
+
+  (er/enable-mode-expansions 'ghostel-mode #'+ghostel-setup-expand-region))
 
 ;;;###autoload
 (defun +expand-region (&optional arg)

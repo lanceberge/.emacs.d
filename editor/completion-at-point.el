@@ -98,9 +98,9 @@
 (defun +elisp-completion-mode ()
   (setq-local completion-at-point-functions
               (list
-               #'cape-file
-               #'yasnippet-capf
-               (cape-capf-super #'elisp-completion-at-point #'cape-dabbrev)
+               (cape-capf-inside-string #'cape-file)
+               (cape-capf-inside-comment #'cape-file)
+               (cape-capf-super #'elisp-completion-at-point #'yasnippet-capf #'cape-dabbrev)
                #'elisp-completion-at-point
                #'cape-dabbrev
                t)))

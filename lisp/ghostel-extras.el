@@ -107,6 +107,14 @@ and up to two words from PROMPT."
   "Set the Ghostel cursor shape from the active modal state."
   (setq-local cursor-type (if +insert-mode '(bar . 2) 'box)))
 
+(defun +ghostel-keep-normal-mode-point (window force)
+  "Keep WINDOW's point in scrollback during an unforced terminal redraw."
+  (and +normal-mode
+       (not force)
+       (memq ghostel--input-mode '(semi-char char))
+       (ghostel-cursor-point)
+       (not (ghostel--pos-on-cursor-p (window-point window)))))
+
 ;;;###autoload
 (defun +ghostel-consult-history ()
   "Select a Ghostel line-mode history entry with `consult-history'."
@@ -130,8 +138,10 @@ and up to two words from PROMPT."
 
 ;;;###autoload
 (defun +ghostel-line-mode-normal ()
+  "Enter Ghostel line mode and normal mode at point."
   (interactive)
-  (ghostel-line-mode 1)
+  (save-excursion
+    (ghostel-line-mode 1))
   (+normal-mode 1))
 
 ;;;###autoload
@@ -230,9 +240,11 @@ line mode drops into semi-char mode when the shell is busy."
 
 ;;;###autoload
 (defun +ghostel-goto-last-line ()
-  "Go to the end of the buffer unless point is on its last line."
+  "In insert mode, go to the last line when the terminal is idle."
   (interactive)
-  (unless (= (pos-eol) (point-max))
+  (when (and +insert-mode
+             (not +ghostel-command-running)
+             (/= (pos-eol) (point-max)))
     (goto-char (point-max))))
 
 ;;;###autoload

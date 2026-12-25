@@ -465,4 +465,10 @@ ARGS provides a `:name' atom."
         (add-hook 'org-insert-heading-hook #'+insert-mode nil t))
     (remove-hook 'org-insert-heading-hook #'+insert-mode t)))
 
+;;;###autoload
+(defun +modal-other-window-normal ()
+  (interactive)
+  (+normal-mode 1)
+  (call-interactively #'other-window))
+
 (provide 'modal)
